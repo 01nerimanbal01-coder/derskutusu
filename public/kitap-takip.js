@@ -1515,7 +1515,7 @@
           $('#vf-type').value = ver.pdfType || 'OGRENCI';
           $('#vf-stage').value = ver.stage || 'ILK_YAZIM';
           $('#vf-note').value = ver.note || '';
-          openModal('modal-version-edit');
+          $('#modal-version-edit').hidden = false;
           $('#vf-filename').focus();
         }
         return;
