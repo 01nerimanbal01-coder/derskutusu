@@ -1,0 +1,730 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ders Kutusu · Kitap Takip ve 2 GB PDF Stüdyosu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="kitap-takip.css?v=20261207-1">
+</head>
+<body>
+  <!-- Üst Menü (Ders Kutusu Bağlantı Köprüsü) -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <a id="dk-back-link" class="dk-back-btn" href="https://derskutusu.com/">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span>Ders Kutusu</span>
+        </a>
+        <div class="brand-mark">
+          <!-- Tonguç Çizimi Tarzı Vektör Kitap-Kalem Amblemi -->
+          <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+            <rect x="6" y="10" width="44" height="48" rx="10" fill="#FF5A1F" stroke="#18181B" stroke-width="3.2"/>
+            <rect x="6" y="10" width="11" height="48" rx="4" fill="#D9410B" stroke="#18181B" stroke-width="3.2"/>
+            <rect x="22" y="18" width="21" height="13" rx="4" fill="#FFFDF7" stroke="#18181B" stroke-width="2.6"/>
+            <path d="M26 24h13M26 28h9" stroke="#18181B" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="48" cy="46" r="13" fill="#FFC700" stroke="#18181B" stroke-width="3"/>
+            <path d="M42.5 46.5l3.7 3.7 7.3-7.8" fill="none" stroke="#18181B" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <div class="brand-text">
+            <h1>Tonguç &amp; Partikül <span>Kitap Takip</span></h1>
+            <p class="brand-sub">İlk Yazım · AI Tashihi · Çapraz 1/2/3… · Düzeltme Turu · Yayın Baskı Onayı · 2 GB Drive</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="conn-pill" class="conn-pill is-local" title="Depolama bağlantısı durumu">
+          <span class="conn-dot" aria-hidden="true"></span>
+          <span id="conn-label">Bağlanıyor…</span>
+        </span>
+
+        <button id="btn-logs-modal" type="button" class="btn btn-sm btn-orange" hidden>
+          📋 Log Kayıtları
+        </button>
+
+        <button id="btn-drive-setup" type="button" class="btn btn-sm btn-yellow" hidden>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2L2 19h20L12 2z"/><path d="M7.5 14.5h9"/></svg>
+          Google Drive Bağla
+        </button>
+
+        <div id="user-badge" class="user-badge" hidden>
+          <span id="user-role-tag" class="role-tag">ADMIN</span>
+          <span id="user-display-name">Mustafa Fatih Bal</span>
+        </div>
+
+        <button id="btn-password-open" type="button" class="btn btn-sm" hidden>Şifre</button>
+        <button id="btn-logout" type="button" class="btn btn-sm btn-danger" hidden>Çıkış</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- 1. GİRİŞ EKRANI (Admin + Yayın / Editör Girişi — Tonguç Çizimi Hero) -->
+  <!-- ===================================================================== -->
+  <main id="login-view" class="login-shell">
+    <div class="login-grid">
+      <!-- Sol: Tonguç Çizgi Atölyesi Vektör İllüstrasyonu -->
+      <section class="hero-art-card" aria-label="Sistem tanıtımı">
+        <div>
+          <span class="hero-pill">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            WhatsApp Takibine Elveda!
+          </span>
+          <h2>Kitaplar, Tashihler ve <em>2 GB PDF’ler</em> Tek Masada!</h2>
+          <p class="hero-lead">
+            İlk Yazım’dan AI Tashihi’ne, Benden Yayına gidişten Çapraz Tashih dönüşüne ve Baskı Onayı’na kadar tüm kitap sürümlerini Google Drive üzerinde düzenli, hızlı ve tek tıkla yönetin.
+          </p>
+        </div>
+
+        <!-- Özgün Çizgi-Stüdyo SVG İllüstrasyonu (Kitaplar, Kalem, PDF Zarfı, Onay Damgası) -->
+        <div class="mascot-stage" style="max-width:490px;" aria-hidden="true">
+          <svg viewBox="0 0 540 245" fill="none">
+            <!-- Arka parlak şekiller ve zemin gölgesi -->
+            <ellipse cx="270" cy="222" rx="225" ry="15" fill="#18181B" opacity="0.09"/>
+            <circle cx="72" cy="40" r="20" fill="#FFC700" stroke="#18181B" stroke-width="3"/>
+            <path d="M72 28v24M60 40h24" stroke="#18181B" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="468" cy="38" r="13" fill="#1D72F3" stroke="#18181B" stroke-width="3"/>
+            <path d="M432 20l3.5 7 8 1-5.5 5.5 1.5 8-7.5-3.8-7.5 3.8 1.5-8-5.5-5.5 8-1z" fill="#FF5A1F" stroke="#18181B" stroke-width="2.5" stroke-linejoin="round"/>
+
+            <!-- Sol: Benden -> Yayına Turuncu Kitap Kutusu -->
+            <g transform="translate(18, 76) rotate(-3)">
+              <rect x="6" y="6" width="144" height="126" rx="16" fill="#18181B"/>
+              <rect x="0" y="0" width="144" height="126" rx="16" fill="#FF5A1F" stroke="#18181B" stroke-width="3.4"/>
+              <rect x="0" y="0" width="22" height="126" rx="9" fill="#D9410B" stroke="#18181B" stroke-width="3.4"/>
+              <rect x="30" y="16" width="102" height="46" rx="9" fill="#FFFDF7" stroke="#18181B" stroke-width="2.8"/>
+              <text x="81" y="36" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="#18181B">MFB → YAYIN</text>
+              <text x="81" y="53" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9.5" fill="#FF5A1F">İLK YAZIM · AI</text>
+              <rect x="34" y="75" width="90" height="11" rx="5.5" fill="#FFC700" stroke="#18181B" stroke-width="2.4"/>
+              <rect x="34" y="95" width="66" height="11" rx="5.5" fill="#FFFDF7" stroke="#18181B" stroke-width="2.4"/>
+            </g>
+
+            <!-- Orta: Çift Yönlü PDF Uçuş Köprüsü -->
+            <g>
+              <path d="M174 102 C214 68, 326 68, 366 102" stroke="#FF5A1F" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="9 7"/>
+              <polygon points="373,107 355,105 364,92" fill="#FF5A1F" stroke="#18181B" stroke-width="2.4" stroke-linejoin="round"/>
+
+              <path d="M366 176 C326 208, 214 208, 174 176" stroke="#7C3AED" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="9 7"/>
+              <polygon points="167,171 185,173 176,186" fill="#7C3AED" stroke="#18181B" stroke-width="2.4" stroke-linejoin="round"/>
+
+              <!-- Ortadaki Geniş Google Drive + 2 GB PDF Kartı -->
+              <rect x="196" y="96" width="148" height="86" rx="16" fill="#18181B" transform="translate(5,5)"/>
+              <rect x="196" y="96" width="148" height="86" rx="16" fill="#FFFFFF" stroke="#18181B" stroke-width="3.4"/>
+              <rect x="210" y="108" width="46" height="22" rx="6" fill="#EF4444" stroke="#18181B" stroke-width="2.2"/>
+              <text x="233" y="123" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="11.5" fill="#FFFFFF">PDF</text>
+              <circle cx="318" cy="119" r="11" fill="#10B981" stroke="#18181B" stroke-width="2.2"/>
+              <path d="M313.5 119l3.2 3.2 5.8-6.4" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="270" y="151" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="15.5" fill="#18181B">2 GB’A KADAR</text>
+              <text x="270" y="169" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="10" fill="#1D72F3">GOOGLE DRIVE · 7/24</text>
+            </g>
+
+            <!-- Sağ: Yayından -> Bana Mor Çapraz Tashih Dosyası -->
+            <g transform="translate(376, 72) rotate(3)">
+              <rect x="6" y="6" width="144" height="126" rx="16" fill="#18181B"/>
+              <rect x="0" y="0" width="144" height="126" rx="16" fill="#7C3AED" stroke="#18181B" stroke-width="3.4"/>
+              <rect x="0" y="0" width="22" height="126" rx="9" fill="#5B21B6" stroke="#18181B" stroke-width="3.4"/>
+              <rect x="30" y="16" width="102" height="46" rx="9" fill="#FFFDF7" stroke="#18181B" stroke-width="2.8"/>
+              <text x="81" y="36" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="12" fill="#18181B">YAYIN → MFB</text>
+              <text x="81" y="53" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-weight="800" font-size="9.5" fill="#7C3AED">ÇAPRAZ TASHİH</text>
+              <rect x="34" y="75" width="90" height="11" rx="5.5" fill="#10B981" stroke="#18181B" stroke-width="2.4"/>
+              <rect x="34" y="95" width="72" height="11" rx="5.5" fill="#FFFDF7" stroke="#18181B" stroke-width="2.4"/>
+            </g>
+
+            <!-- Sağ alt: Baskı Onayı Damgası -->
+            <g transform="translate(388, 194) rotate(-5)">
+              <rect x="3" y="3" width="124" height="32" rx="9" fill="#18181B"/>
+              <rect x="0" y="0" width="124" height="32" rx="9" fill="#10B981" stroke="#18181B" stroke-width="2.8"/>
+              <text x="62" y="21" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="13" fill="#FFFFFF">✓ BASKI ONAY</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="hero-feature-chips">
+          <div class="f-chip">
+            <strong>2 GB Tek Dosya</strong>
+            <span>Parçalı kesintisiz Drive yükleme</span>
+          </div>
+          <div class="f-chip">
+            <strong>Çift Yönlü PDF</strong>
+            <span>MFB → Yayın &amp; Yayın → MFB</span>
+          </div>
+          <div class="f-chip">
+            <strong>Tek Tık İndir</strong>
+            <span>Google girişi gerekmez, 7/24 açık</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sağ: Admin & Yayın/Editör Girişi -->
+      <section class="login-card" aria-labelledby="login-heading">
+        <h2 id="login-heading" class="login-card-title">Giriş Türünü Seçin</h2>
+        <p class="login-card-sub">Admin (Mustafa Fatih Bal · Buğra Küçük) veya Yayın Editörü (Hasan · Selin · Figen) hesabınızla giriş yapın.</p>
+
+        <div class="role-switcher" role="tablist" aria-label="Giriş rolü">
+          <button type="button" class="role-card-btn is-active" data-role="admin" role="tab" aria-selected="true">
+            <span class="role-card-top">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FF5A1F" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3 7h7l-5.5 4.5 2 7L12 16l-6.5 4.5 2-7L2 9h7l3-7z"/></svg>
+              Admin Girişi
+            </span>
+            <span class="role-card-desc">Mustafa Fatih Bal · Buğra Küçük</span>
+          </button>
+
+          <button type="button" class="role-card-btn" data-role="editor" role="tab" aria-selected="false">
+            <span class="role-card-top">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7C3AED" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              Yayın Girişi
+            </span>
+            <span class="role-card-desc">Hasan · Selin · Figen (Tüm Kitaplar)</span>
+          </button>
+        </div>
+
+        <form id="login-form" novalidate>
+          <p id="login-error" class="login-error" role="alert" hidden></p>
+
+          <div class="form-group">
+            <label for="login-username">Kullanıcı Adı</label>
+            <input id="login-username" class="input" type="text" autocomplete="username" placeholder="mfb, bugra, hasan, selin veya figen" required>
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Şifre</label>
+            <input id="login-password" class="input" type="password" autocomplete="current-password" placeholder="Şifrenizi girin" required>
+          </div>
+
+          <button id="login-submit-btn" type="submit" class="btn btn-orange login-submit">
+            Admin Olarak Giriş Yap →
+          </button>
+        </form>
+
+        <div id="local-hint-box" class="login-hint-box">
+          <strong>Güvenli Ekip Girişi (7/24 Google Drive):</strong><br>
+          Admin veya Yayın Editörü hesabınızla her bilgisayardan ve telefondan giriş yapabilirsiniz. İlk girişten sonra üst çubuktaki <strong>Şifre</strong> düğmesinden şifrenizi dilediğiniz zaman değiştirebilirsiniz.
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 2. ANA ÇALIŞMA EKRANI (Kitap Takip, Kanban, Tablo, PDF Yükle/İndir) -->
+  <!-- ===================================================================== -->
+  <main id="app-view" class="app-shell" hidden>
+    <!-- 6 Aşamalı + Tümü Özet Sayaç Şeridi -->
+    <section id="stage-strip" class="stage-strip" aria-label="Kitap aşama özeti"></section>
+
+    <!-- Araç Çubuğu: Arama, Filtreler, Görünüm Geçişi ve Yönetim -->
+    <section class="toolbar" aria-label="Arama ve görünüm araçları">
+      <div class="toolbar-left">
+        <div class="search-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" class="input" type="search" placeholder="Kitap adı, kod (BD8MAT, SB8, YAZ2D…), ders veya not ara…">
+        </div>
+
+        <select id="filter-publisher" class="select filter-select" aria-label="Yayınevi filtresi">
+          <option value="ALL">Tüm Yayınevleri</option>
+        </select>
+
+        <select id="filter-grade" class="select filter-select" aria-label="Sınıf filtresi">
+          <option value="ALL">Tüm Sınıflar</option>
+        </select>
+
+        <select id="filter-direction" class="select filter-select" aria-label="PDF yönü filtresi">
+          <option value="ALL">Tüm PDF Durumları</option>
+          <option value="HAS_OUT">MFB → Yayın PDF’i Olan</option>
+          <option value="HAS_IN">Yayın → MFB Dönüşü Olan</option>
+          <option value="NO_PDF">Henüz PDF Yüklenmemiş</option>
+        </select>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="view-tabs" role="tablist" aria-label="Görünüm biçimi">
+          <button type="button" class="view-tab is-active" data-view="cards" role="tab" aria-selected="true">Kartlar</button>
+          <button type="button" class="view-tab" data-view="kanban" role="tab" aria-selected="false">Aşama Panosu</button>
+          <button type="button" class="view-tab" data-view="table" role="tab" aria-selected="false">Tablo</button>
+        </div>
+
+        <button id="btn-refresh" type="button" class="btn btn-sm" title="Verileri yenile">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4L21 8"/><path d="M21 3v5h-5"/></svg>
+          Yenile
+        </button>
+
+        <!-- Admin'e Özel Yönetim Düğmeleri -->
+        <button id="btn-new-book" type="button" class="btn btn-sm btn-orange" hidden>+ Yeni Kitap</button>
+        <button id="btn-editors-modal" type="button" class="btn btn-sm btn-purple" hidden>Editörler</button>
+        <button id="btn-sync-sonpdf" type="button" class="btn btn-sm btn-blue" hidden>SON-PDFLER Eşle</button>
+      </div>
+    </section>
+
+    <!-- İçerik Alanı (Kartlar / Kanban / Tablo) -->
+    <section id="books-container" aria-live="polite"></section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- 3. KİTAP DETAY ÇEKMECESİ (2 GB PDF Yükleme + Çift Yön + Notlar)       -->
+  <!-- ===================================================================== -->
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden>
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-book-title">
+      <div class="drawer-head">
+        <div style="min-width:0;flex:1;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="drawer-book-code" class="code-chip">BD8MAT</span>
+            <span id="drawer-book-pub" class="code-chip">TNGC</span>
+            <span id="drawer-book-stage-pill" class="stage-pill pill-ILK_YAZIM">İlk Yazım</span>
+          </div>
+          <h2 id="drawer-book-title">Kitap Adı</h2>
+          <p id="drawer-book-sub" class="book-sub" style="margin:0;"></p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-edit-book" type="button" class="btn btn-sm" hidden>Düzenle</button>
+          <button id="btn-close-drawer" type="button" class="btn btn-sm btn-icon" aria-label="Detayı kapat">✕</button>
+        </div>
+      </div>
+
+      <div class="drawer-body">
+        <!-- Aşama Boru Hattı (Tıkla -> Anında Aşama Güncelle) -->
+        <section class="kart-kutu">
+          <div class="kart-kutu-baslik">
+            <span>Yayın Süreci Aşaması (Değiştirmek için tıklayın)</span>
+            <span id="drawer-round-badge" class="code-chip" hidden>Tur 1</span>
+          </div>
+          <div id="drawer-pipeline" class="pipeline-interactive"></div>
+        </section>
+
+        <!-- Yayın Karar Kutusu: Baskı Onayı Ver veya Yeni Çapraz Turu (Çapraz 2, 3...) Aç -->
+        <section id="drawer-decision-banner" class="decision-banner" hidden>
+          <div>
+            <h4 id="decision-title">Yayın Kararı: Baskı Onayı mı, Yeni Çapraz Turu mu?</h4>
+            <p id="decision-desc">Son PDF uygunsa Baskı Onayı verebilir; ek düzeltme gerekiyorsa yeni Çapraz Tashih turu başlatabilirsiniz.</p>
+          </div>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;">
+            <button id="btn-start-next-cross" type="button" class="btn btn-sm btn-purple">⇄ Çapraz 2 Başlat</button>
+            <button id="btn-give-baski-onay" type="button" class="btn btn-sm btn-green">✓ Baskı Onayı Ver</button>
+          </div>
+        </section>
+
+        <!-- İki Yönlü Güncel PDF Kartları -->
+        <section class="latest-dual-grid">
+          <div class="latest-box box-out">
+            <span class="dir-badge dir-out">MFB → YAYIN · Benden Yayına Son PDF</span>
+            <div id="drawer-latest-out"></div>
+          </div>
+          <div class="latest-box box-in">
+            <span class="dir-badge dir-in">YAYIN → MFB · Yayından Bana Son PDF</span>
+            <div id="drawer-latest-in"></div>
+          </div>
+        </section>
+
+        <!-- 2 GB PDF Yükleme Kutusu -->
+        <section class="kart-kutu">
+          <div class="kart-kutu-baslik">
+            <span>Yeni PDF Yükle (Tek Dosya 2 GB’a Kadar)</span>
+            <span class="code-chip">16 MB Parçalı Güvenli Aktarım</span>
+          </div>
+
+          <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="PDF dosyası seçin veya sürükleyip bırakın">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#18181B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div id="dropzone-title" class="dropzone-title">PDF dosyasını buraya sürükleyin ya da tıklayıp seçin</div>
+            <p id="dropzone-sub" class="dropzone-sub">En fazla 2 GB (.pdf) · İnternet kesilirse kaldığı parçadan devam eder</p>
+            <input id="upload-file-input" type="file" accept=".pdf,application/pdf" hidden>
+          </div>
+
+          <div class="upload-form-grid">
+            <div class="form-group" style="margin:0;">
+              <label for="upload-direction">Gönderim Yönü</label>
+              <select id="upload-direction" class="select">
+                <option value="BENDEN_YAYINA">MFB → Yayın (Giden)</option>
+                <option value="YAYINDAN_BANA">Yayın → MFB (Gelen)</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="upload-type">PDF Türü</label>
+              <select id="upload-type" class="select">
+                <option value="OGRENCI">Öğrenci Baskısı</option>
+                <option value="OGRETMEN">Öğretmen / Cevaplı</option>
+                <option value="TASHIH_NOTLU">Çapraz Tashih (Notlu PDF)</option>
+                <option value="AI_TASHIH">AI Tashih Raporu</option>
+                <option value="BASKI_ONAY">BASKI ONAY PDF</option>
+                <option value="DIGER">Diğer</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="upload-stage">İlgili Aşama</label>
+              <select id="upload-stage" class="select">
+                <option value="ILK_YAZIM">1. İlk Yazım</option>
+                <option value="AI_TASHIHI">2. AI Tashihi</option>
+                <option value="YAYINA_GONDERILDI">3. Yayına Gönderildi</option>
+                <option value="CAPRAZ_TASHIH">4. Çapraz Tashih</option>
+                <option value="DUZELTME_TURU">5. Düzeltme Turu</option>
+                <option value="BASKI_ONAY">6. Baskı Onayı</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top:10px;">
+            <label for="upload-note">Sürüm / Tashih Notu (isteğe bağlı)</label>
+            <input id="upload-note" class="input" type="text" placeholder="örn. s.34–62 çapraz tashih notları işlendi, cevap anahtarı güncellendi…">
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <label class="check-row">
+                <input id="upload-update-stage" type="checkbox" checked>
+                <span>Yükleme bitince kitabın aşamasını yukarıdaki aşamaya geçir</span>
+              </label>
+              <label id="upload-replace-wrap" class="check-row">
+                <input id="upload-replace-prev" type="checkbox" checked>
+                <span>Aynı yön+türdeki eski sürümü pasifleştir (en güncel öne çıksın)</span>
+              </label>
+            </div>
+
+            <button id="btn-start-upload" type="button" class="btn btn-orange" disabled>
+              PDF’i Yükle ve Kaydet ↑
+            </button>
+          </div>
+
+          <!-- Canlı Parçalı Yükleme İlerleme Çubuğu -->
+          <div id="upload-progress-box" class="upload-progress-box" hidden>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+              <strong id="upload-progress-title">Yükleniyor…</strong>
+              <button id="btn-cancel-upload" type="button" class="btn btn-sm btn-danger">İptal</button>
+            </div>
+            <div class="progress-track">
+              <div id="upload-progress-fill" class="progress-fill"></div>
+            </div>
+            <div class="progress-meta num">
+              <span id="upload-progress-pct">%0</span>
+              <span id="upload-progress-bytes">0 MB / 0 MB</span>
+              <span id="upload-progress-speed">0 MB/sn</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tüm PDF Sürüm Geçmişi -->
+        <section class="kart-kutu">
+          <div class="kart-kutu-baslik">
+            <span>Tüm PDF Sürümleri</span>
+            <span id="drawer-ver-count" class="code-chip num">0 dosya</span>
+          </div>
+          <div id="drawer-versions" class="version-list"></div>
+        </section>
+
+        <!-- Kitap İçi Mesajlaşma / Tashih Notları -->
+        <section class="kart-kutu">
+          <div class="kart-kutu-baslik">
+            <span>Kitap İçi Notlar &amp; Tashih Yazışması</span>
+            <span id="drawer-note-count" class="code-chip num">0 not</span>
+          </div>
+          <div id="drawer-notes" class="chat-list"></div>
+          <form id="note-form" class="chat-compose">
+            <input id="note-input" class="input" type="text" placeholder="Bu kitap için kısa not veya tashih açıklaması yazın…" autocomplete="off">
+            <button type="submit" class="btn btn-blue">Gönder</button>
+          </form>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 4. MODAL: KİTAP EKLE / DÜZENLE (Admin)                                -->
+  <!-- ===================================================================== -->
+  <div id="book-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="book-modal-title">
+      <div class="modal-head">
+        <h3 id="book-modal-title">Yeni Kitap Ekle</h3>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="book-modal" aria-label="Kapat">✕</button>
+      </div>
+      <form id="book-form">
+        <div class="modal-body">
+          <input id="bf-id" type="hidden">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="bf-kod">Kitap Kodu *</label>
+              <input id="bf-kod" class="input mono" type="text" placeholder="örn. BD8MAT, YAZ2D-8S" required>
+            </div>
+            <div class="form-group">
+              <label for="bf-yayinevi">Yayınevi</label>
+              <input id="bf-yayinevi" class="input" type="text" placeholder="TNGC, PRTKL, MFB…" value="TNGC" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="bf-ad">Kitap Adı *</label>
+            <input id="bf-ad" class="input" type="text" placeholder="örn. 8. Sınıf Maarif Başarı Defterim — Matematik" required>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="bf-sinif">Sınıf</label>
+              <input id="bf-sinif" class="input" type="text" placeholder="örn. 5, 6, 7, 8, 9, 10">
+            </div>
+            <div class="form-group">
+              <label for="bf-ders">Ders / Branş</label>
+              <input id="bf-ders" class="input" type="text" placeholder="örn. Matematik, Tüm Dersler">
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="bf-seri">Seri Adı</label>
+              <input id="bf-seri" class="input" type="text" placeholder="örn. Başarı Defterim, 2. Dönem Yazılı">
+            </div>
+            <div class="form-group">
+              <label for="bf-asama">Aşama</label>
+              <select id="bf-asama" class="select">
+                <option value="ILK_YAZIM">1. İlk Yazım</option>
+                <option value="AI_TASHIHI">2. AI Tashihi</option>
+                <option value="YAYINA_GONDERILDI">3. Yayına Gönderildi</option>
+                <option value="CAPRAZ_TASHIH">4. Çapraz Tashih</option>
+                <option value="DUZELTME_TURU">5. Düzeltme Turu</option>
+                <option value="BASKI_ONAY">6. Baskı Onayı</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="bf-s-ogr">Öğrenci Sayfa Sayısı</label>
+              <input id="bf-s-ogr" class="input num" type="number" min="0" value="0">
+            </div>
+            <div class="form-group">
+              <label for="bf-s-ogt">Öğretmen Sayfa Sayısı</label>
+              <input id="bf-s-ogt" class="input num" type="number" min="0" value="0">
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="bf-not">Kısa Durum Notu</label>
+            <textarea id="bf-not" class="textarea" placeholder="Kitabın mevcut durumu hakkında kısa açıklama…"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button id="btn-archive-book" type="button" class="btn btn-danger" style="margin-right:auto;" hidden>Kitabı Arşivle</button>
+          <button type="button" class="btn" data-close-modal="book-modal">Vazgeç</button>
+          <button type="submit" class="btn btn-orange">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 5. MODAL: EDİTÖR & KULLANICI YÖNETİMİ (Admin)                         -->
+  <!-- ===================================================================== -->
+  <div id="editors-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="editors-modal-title">
+      <div class="modal-head">
+        <h3 id="editors-modal-title">Editör &amp; Yazar Hesapları (Tüm Editörler Tüm Kitapları Görür)</h3>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="editors-modal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body">
+        <form id="user-form" class="kart-kutu" style="margin-bottom:16px;background:var(--purple-soft);">
+          <h4 style="margin:0 0 10px;font-family:var(--font-display);">Yeni Editör Ekle / Güncelle</h4>
+          <input id="uf-id" type="hidden">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="uf-username">Kullanıcı Adı *</label>
+              <input id="uf-username" class="input mono" type="text" placeholder="örn. ayse_editor" required>
+            </div>
+            <div class="form-group">
+              <label for="uf-name">Ad Soyad / Ekip Adı *</label>
+              <input id="uf-name" class="input" type="text" placeholder="örn. Ayşe Demir (Tonguç Editör)" required>
+            </div>
+            <div class="form-group">
+              <label for="uf-label">Kurum / Yayınevi Etiketi</label>
+              <input id="uf-label" class="input" type="text" placeholder="örn. Tonguç Yayın, Partikül">
+            </div>
+            <div class="form-group">
+              <label for="uf-pass">Şifre (düzenlerken boş bırakılırsa değişmez)</label>
+              <input id="uf-pass" class="input" type="text" placeholder="en az 4 karakter">
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="display:flex;gap:14px;align-items:center;">
+              <select id="uf-role" class="select" style="width:auto;">
+                <option value="editor">Yayın Editörü (Tüm kitaplar açık)</option>
+                <option value="admin">Admin (Tam yetki)</option>
+              </select>
+              <label class="check-row"><input id="uf-active" type="checkbox" checked><span>Aktif</span></label>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-user-reset" type="button" class="btn btn-sm">Temizle</button>
+              <button type="submit" class="btn btn-sm btn-purple">Hesabı Kaydet</button>
+            </div>
+          </div>
+        </form>
+
+        <div id="users-list" class="version-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 6. MODAL: GOOGLE DRIVE 7/24 BAĞLANTI & KURULUM REHBERİ (Admin)        -->
+  <!-- ===================================================================== -->
+  <div id="drive-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="drive-modal-title">
+      <div class="modal-head">
+        <h3 id="drive-modal-title">Google Drive 2 GB Bağlantısı (7/24 Bulut Kurulumu)</h3>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="drive-modal" aria-label="Kapat">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="kart-kutu" style="background:var(--green-soft);margin-bottom:14px;">
+          <div class="form-group" style="margin:0;">
+            <label for="gas-url-input">Google Apps Script Web Uygulaması URL’si</label>
+            <div style="display:flex;gap:9px;flex-wrap:wrap;">
+              <input id="gas-url-input" class="input mono" style="flex:1;min-width:260px;" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+              <button id="btn-save-gas-url" type="button" class="btn btn-green">Bağla ve Test Et</button>
+              <button id="btn-clear-gas-url" type="button" class="btn btn-sm">Yerel Sunucuya Dön</button>
+            </div>
+            <p id="gas-test-status" style="margin:8px 0 0;font-size:13px;font-weight:700;"></p>
+          </div>
+        </div>
+
+        <div class="kart-kutu" style="margin-bottom:14px;">
+          <h4 style="margin:0 0 8px;font-family:var(--font-display);">2 Dakikalık Google Drive Kurulum Adımları</h4>
+          <ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:600;">
+            <li>Kendi Google hesabınızla <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> sayfasını açın → <strong>Yeni Proje</strong> deyin.</li>
+            <li>Aşağıdaki <strong>Code.gs Kopyala</strong> düğmesine basıp düzenleyicideki mevcut kodun yerine yapıştırın.</li>
+            <li>Sol menü <strong>Proje Ayarları</strong> → <em>"appsscript.json manifest dosyasını düzenleyicide göster"</em> kutusunu açın, ardından <strong>appsscript.json Kopyala</strong> ile manifesti yapıştırıp kaydedin.</li>
+            <li>Üst menüden <strong>ilkKurulum</strong> fonksiyonunu seçip <strong>Çalıştır</strong> deyin; Google Drive ve Sheets izinlerini onaylayın (Drive’da <code class="mono">MFB-KITAP-TAKIP</code> klasörü otomatik oluşur).</li>
+            <li>Sağ üst <strong>Dağıt → Yeni Dağıtım → Web Uygulaması</strong>: Yürütme: <em>Ben</em>, Erişim: <em>Herkes</em> → çıkan <code class="mono">https://script.google.com/macros/s/.../exec</code> adresini yukarıya yapıştırın!</li>
+          </ol>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+            <button id="btn-copy-codegs" type="button" class="btn btn-sm btn-orange">Code.gs Kopyala</button>
+            <button id="btn-copy-manifest" type="button" class="btn btn-sm btn-blue">appsscript.json Kopyala</button>
+            <a id="btn-open-drive-folder" class="btn btn-sm btn-green" href="#" target="_blank" rel="noopener" hidden>Google Drive Klasörünü Aç ↗</a>
+            <a id="btn-open-sheet-db" class="btn btn-sm" href="#" target="_blank" rel="noopener" hidden>Veritabanı Tablosunu Aç ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 7. MODAL: ŞİFRE DEĞİŞTİR                                              -->
+  <!-- ===================================================================== -->
+  <div id="password-modal" class="modal-backdrop" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="pwd-modal-title">
+      <div class="modal-head">
+        <h3 id="pwd-modal-title">Şifre Değiştir</h3>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="password-modal" aria-label="Kapat">✕</button>
+      </div>
+      <form id="password-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="pf-cur">Mevcut Şifre</label>
+            <input id="pf-cur" class="input" type="password" required>
+          </div>
+          <div class="form-group">
+            <label for="pf-new">Yeni Şifre (en az 4 karakter)</label>
+            <input id="pf-new" class="input" type="password" minlength="4" required>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="password-modal">Vazgeç</button>
+          <button type="submit" class="btn btn-orange">Şifreyi Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 8. MODAL: TARAYICI İÇİ PDF ÖNİZLEME                                   -->
+  <!-- ===================================================================== -->
+  <div id="preview-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title">
+      <div class="modal-head">
+        <h3 id="preview-modal-title" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">PDF Önizleme</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <a id="preview-dl-btn" class="btn btn-sm btn-blue" href="#" download>İndir ↓</a>
+          <button type="button" class="btn btn-sm btn-icon" data-close-modal="preview-modal" aria-label="Önizlemeyi kapat">✕</button>
+        </div>
+      </div>
+      <div class="modal-body" style="padding:12px;">
+        <iframe id="preview-iframe" class="pdf-iframe" title="PDF Önizleme"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- 9. MODAL: KALICI LOG KAYITLARI (YALNIZCA MFB GÖRÜR VE DÜZENLER)       -->
+  <!-- ===================================================================== -->
+  <div id="logs-modal" class="modal-backdrop" hidden>
+    <div class="modal-card modal-wide" role="dialog" aria-modal="true" aria-labelledby="logs-modal-title">
+      <div class="modal-head">
+        <h3 id="logs-modal-title">📋 Kalıcı Denetim Logları (Yalnızca Mustafa Fatih Bal)</h3>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button id="btn-export-logs-csv" type="button" class="btn btn-sm btn-blue">CSV İndir</button>
+          <button type="button" class="btn btn-sm btn-icon" data-close-modal="logs-modal" aria-label="Kapat">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <!-- Log Filtreleme -->
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px;">
+          <input id="log-search" class="input" style="flex:1;min-width:200px;" type="search" placeholder="Log içinde ara (kullanıcı, kitap kodu, dosya, detay)…">
+          <select id="log-action-filter" class="select" style="width:auto;">
+            <option value="ALL">Tüm İşlemler</option>
+            <option value="GIRIS_BASARILI">Giriş (Başarılı)</option>
+            <option value="GIRIS_HATALI">Giriş (Hatalı)</option>
+            <option value="PDF_YUKLENDI">PDF Yükleme</option>
+            <option value="PDF_INDIRILDI">PDF İndirme</option>
+            <option value="PDF_ONIZLENDI">PDF Önizleme</option>
+            <option value="ASAMA_DEGISTI">Aşama Değişimi</option>
+            <option value="BASKI_ONAYI_VERILDI">Baskı Onayı</option>
+            <option value="KITAP_EKLENDI">Kitap Ekleme</option>
+            <option value="NOT_EKLENDI">Not Ekleme</option>
+            <option value="KULLANICI_EKLENDI">Kullanıcı İşlemi</option>
+          </select>
+          <button id="btn-refresh-logs" type="button" class="btn btn-sm">Yenile</button>
+        </div>
+
+        <!-- MFB Log Ekle / Düzenle Formu -->
+        <form id="log-edit-form" class="kart-kutu" style="margin-bottom:14px;background:var(--orange-soft);">
+          <div class="kart-kutu-baslik" style="margin-bottom:8px;">
+            <span id="log-form-heading">Manuel Log Kaydı Ekle / Seçili Logu Düzenle</span>
+            <button id="btn-log-reset" type="button" class="btn btn-sm">Temizle</button>
+          </div>
+          <input id="lf-id" type="hidden">
+          <div class="upload-form-grid" style="margin-top:0;">
+            <div class="form-group" style="margin:0;">
+              <label for="lf-action">İşlem Kodu</label>
+              <input id="lf-action" class="input mono" type="text" value="MFB_NOT" required>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="lf-kod">Kitap Kodu</label>
+              <input id="lf-kod" class="input mono" type="text" placeholder="örn. 0DAN4, SB8">
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label for="lf-edit-note">Düzenleme Notu</label>
+              <input id="lf-edit-note" class="input" type="text" placeholder="isteğe bağlı açıklama">
+            </div>
+          </div>
+          <div style="display:flex;gap:9px;margin-top:9px;">
+            <input id="lf-detail" class="input" type="text" placeholder="Log ayrıntı metni…" required>
+            <button type="submit" class="btn btn-orange">Logu Kaydet</button>
+          </div>
+        </form>
+
+        <!-- Log Tablosu -->
+        <div class="table-wrap" style="max-height:46vh;overflow:auto;">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th>Tarih / Saat</th>
+                <th>Kullanıcı</th>
+                <th>İşlem</th>
+                <th>Kitap</th>
+                <th>Detay</th>
+                <th>MFB İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="logs-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bildirim Kutuları -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="kitap-takip-ayar.js?v=20261207-1"></script>
+  <script src="kitap-takip.js?v=20261207-1"></script>
+</body>
+</html>

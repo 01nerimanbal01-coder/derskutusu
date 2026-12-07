@@ -60,6 +60,7 @@ REKLAM_SAYFALARI = {'index.html': 'ana', 'ogrenci.html': 'ana', 'ogretmen.html':
 # Etkileşimli araç, indirme, arama, yasal bildirim, iletişim ve dış resmî belge sayfalarına AdSense betiği konmaz;
 # yalnız özgün konu anlatımları, çalışma kâğıtları ve akademik dizin sayfalarında yer alır.
 ADSENSE_HARIC = {
+    'kitap-takip.html',
     'tahta.html', 'goruntule.html', 'ders-dagitim.html', 'ders-dagitim-uygulama.html',
     'planlar.html', 'yazili.html', 'kelime.html', 'arapca.html',
     'belgeler.html', 'gizlilik.html', 'telif.html', 'iletisim.html', 'katki.html',
