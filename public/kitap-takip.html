@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="kitap-takip.css?v=20261207-8">
+  <link rel="stylesheet" href="kitap-takip.css?v=20261207-9">
 </head>
 <body>
   <!-- Üst Menü (Ders Kutusu Bağlantı Köprüsü) -->
@@ -283,10 +283,10 @@
       </div>
 
       <div class="drawer-body">
-        <!-- Aşama Boru Hattı (Tıkla -> Anında Aşama Güncelle) -->
+        <!-- Aşama Boru Hattı (Yükleme ile otomatik ilerler; yöneticiler elle de değiştirebilir) -->
         <section class="kart-kutu">
           <div class="kart-kutu-baslik">
-            <span>Yayın Süreci Aşaması (Değiştirmek için tıklayın)</span>
+            <span id="drawer-stage-heading">Yayın Süreci Aşaması (Otomatik İlerler)</span>
             <span id="drawer-round-badge" class="code-chip" hidden>Tur 1</span>
           </div>
           <div id="drawer-pipeline" class="pipeline-interactive"></div>
@@ -295,11 +295,11 @@
         <!-- Yayın Karar Kutusu: Baskı Onayı Ver veya Yeni Çapraz Turu (Çapraz 2, 3...) Aç -->
         <section id="drawer-decision-banner" class="decision-banner" hidden>
           <div>
-            <h4 id="decision-title">Yayın Kararı: Baskı Onayı mı, Yeni Çapraz Turu mu?</h4>
-            <p id="decision-desc">Son PDF uygunsa Baskı Onayı verebilir; ek düzeltme gerekiyorsa yeni Çapraz Tashih turu başlatabilirsiniz.</p>
+            <h4 id="decision-title">Yayın Kararı: Baskı Onayı</h4>
+            <p id="decision-desc">Dosya baskıya uygunsa Baskı Onayı verebilirsiniz; ek tashih varsa aşağıdan dosyayı yüklemeniz yeterlidir, döngü otomatik ilerler.</p>
           </div>
           <div style="display:flex;gap:9px;flex-wrap:wrap;">
-            <button id="btn-start-next-cross" type="button" class="btn btn-sm btn-purple">⇄ Çapraz 2 Başlat</button>
+            <button id="btn-start-next-cross" type="button" class="btn btn-sm btn-purple" hidden>⇄ Çapraz 2 Başlat</button>
             <button id="btn-give-baski-onay" type="button" class="btn btn-sm btn-green">✓ Baskı Onayı Ver</button>
           </div>
         </section>
@@ -316,11 +316,16 @@
           </div>
         </section>
 
-        <!-- 2 GB Çok Biçimli Dosya Yükleme Kutusu (PDF, Excel, Word, HTML ve tüm dosyalar) -->
+        <!-- 2 GB Çok Biçimli Dosya Yükleme Kutusu (Otomatik Yön & Aşama Döngüsü) -->
         <section class="kart-kutu">
           <div class="kart-kutu-baslik">
-            <span>Yeni Dosya Yükle (PDF, Excel, Word, HTML… · 2 GB’a Kadar)</span>
-            <span class="code-chip">16 MB Parçalı Güvenli Aktarım</span>
+            <span id="upload-box-heading">Dosya / Tashih Gönder (PDF, Excel, Word, HTML… · 2 GB’a Kadar)</span>
+            <span class="code-chip">Otomatik Döngü · 2 GB</span>
+          </div>
+
+          <div id="upload-auto-banner" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 12px;margin-bottom:10px;border:2px solid #18181B;border-radius:12px;background:#FEF9C3;font-size:12.5px;font-weight:700;color:#18181B;">
+            <span id="upload-auto-badge" class="dir-badge dir-in">Yayın → MFB</span>
+            <span id="upload-auto-text">Dosya yüklendiğinde yön ve aşama otomatik güncellenir; hiçbir seçenek işaretlemeniz gerekmez.</span>
           </div>
 
           <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Dosya seçin veya sürükleyip bırakın">
@@ -330,45 +335,45 @@
             <input id="upload-file-input" type="file" hidden>
           </div>
 
-          <div class="upload-form-grid">
-            <div class="form-group" style="margin:0;">
-              <label for="upload-direction">Gönderim Yönü</label>
-              <select id="upload-direction" class="select">
-                <option value="BENDEN_YAYINA">MFB → Yayın (Giden)</option>
-                <option value="YAYINDAN_BANA">Yayın → MFB (Gelen)</option>
-              </select>
-            </div>
-            <div class="form-group" style="margin:0;">
-              <label for="upload-type">Dosya Türü</label>
-              <select id="upload-type" class="select">
-                <option value="OGRENCI">Öğrenci Baskısı</option>
-                <option value="OGRETMEN">Öğretmen / Cevaplı</option>
-                <option value="TASHIH_NOTLU">Çapraz Tashih (PDF / Excel / Word / HTML)</option>
-                <option value="AI_TASHIH">AI Tashih Raporu</option>
-                <option value="BASKI_ONAY">BASKI ONAY PDF</option>
-                <option value="DIGER">Diğer Dosya</option>
-              </select>
-            </div>
-            <div class="form-group" style="margin:0;">
-              <label for="upload-stage">İlgili Aşama</label>
-              <select id="upload-stage" class="select">
-                <option value="ILK_YAZIM">1. İlk Yazım</option>
-                <option value="AI_TASHIHI">2. AI Tashihi</option>
-                <option value="YAYINA_GONDERILDI">3. Yayına Gönderildi</option>
-                <option value="CAPRAZ_TASHIH">4. Çapraz Tashih</option>
-                <option value="DUZELTME_TURU">5. Düzeltme Turu</option>
-                <option value="BASKI_ONAY">6. Baskı Onayı</option>
-              </select>
-            </div>
+          <div class="form-group" style="margin-top:10px;margin-bottom:8px;">
+            <label for="upload-note" id="upload-note-label">Tashih / Sürüm Notu (isteğe bağlı)</label>
+            <input id="upload-note" class="input" type="text" placeholder="örn. s.34–62 tashih notları eklendi, kontrol edilmesi gereken maddeler…">
           </div>
 
-          <div class="form-group" style="margin-top:10px;">
-            <label for="upload-note">Sürüm / Tashih Notu (isteğe bağlı)</label>
-            <input id="upload-note" class="input" type="text" placeholder="örn. s.34–62 çapraz tashih notları işlendi, cevap anahtarı güncellendi…">
-          </div>
-
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;">
-            <div style="display:flex;flex-direction:column;gap:6px;">
+          <!-- Gelişmiş Yükleme Seçenekleri: Editörlerde DAİMA gizli, Adminlerde kapalı başlar -->
+          <div id="upload-advanced-box" hidden style="margin-top:10px;padding:12px;border:1.5px dashed #A1A1AA;border-radius:12px;background:#FAFAFA;">
+            <div class="upload-form-grid" style="margin-top:0;">
+              <div class="form-group" style="margin:0;">
+                <label for="upload-direction">Gönderim Yönü</label>
+                <select id="upload-direction" class="select">
+                  <option value="BENDEN_YAYINA">MFB → Yayın (Giden)</option>
+                  <option value="YAYINDAN_BANA">Yayın → MFB (Gelen)</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label for="upload-type">Dosya Türü</label>
+                <select id="upload-type" class="select">
+                  <option value="OGRENCI">Öğrenci Baskısı</option>
+                  <option value="OGRETMEN">Öğretmen / Cevaplı</option>
+                  <option value="TASHIH_NOTLU">Çapraz Tashih (PDF / Excel / Word / HTML)</option>
+                  <option value="AI_TASHIH">AI Tashih Raporu</option>
+                  <option value="BASKI_ONAY">BASKI ONAY PDF</option>
+                  <option value="DIGER">Diğer Dosya</option>
+                </select>
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label for="upload-stage">İlgili Aşama</label>
+                <select id="upload-stage" class="select">
+                  <option value="ILK_YAZIM">1. İlk Yazım</option>
+                  <option value="AI_TASHIHI">2. AI Tashihi</option>
+                  <option value="YAYINA_GONDERILDI">3. Yayına Gönderildi</option>
+                  <option value="CAPRAZ_TASHIH">4. Çapraz Tashih</option>
+                  <option value="DUZELTME_TURU">5. Düzeltme Turu</option>
+                  <option value="BASKI_ONAY">6. Baskı Onayı</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">
               <label class="check-row">
                 <input id="upload-update-stage" type="checkbox" checked>
                 <span>Yükleme bitince kitabın aşamasını yukarıdaki aşamaya geçir</span>
@@ -378,9 +383,12 @@
                 <span>Yeni yüklenen dosyayı en güncel olarak öne çıkar (eski dosyalar silinmez, aşağıda indirilebilir kalır)</span>
               </label>
             </div>
+          </div>
 
-            <button id="btn-start-upload" type="button" class="btn btn-orange" disabled>
-              Dosyayı Yükle ve Kaydet ↑
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:10px;">
+            <button id="btn-toggle-upload-adv" type="button" class="btn btn-sm" hidden>⚙ Gelişmiş Ayarlar (isteğe bağlı)</button>
+            <button id="btn-start-upload" type="button" class="btn btn-orange" disabled style="margin-left:auto;">
+              Dosyayı Gönder ve Kaydet ↑
             </button>
           </div>
 
@@ -785,7 +793,7 @@
   <!-- Bildirim Kutuları -->
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
-  <script src="kitap-takip-ayar.js?v=20261207-8"></script>
-  <script src="kitap-takip.js?v=20261207-8"></script>
+  <script src="kitap-takip-ayar.js?v=20261207-9"></script>
+  <script src="kitap-takip.js?v=20261207-9"></script>
 </body>
 </html>

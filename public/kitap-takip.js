@@ -743,6 +743,150 @@
   // --------------------------------------------------------------------------
   // Kitap Detay Çekmecesi & Akıllı 6 Aşama + Çapraz N Döngüsü
   // --------------------------------------------------------------------------
+  // Yükleyene Göre Otomatik MFB ↔ Yayın Döngüsü Hesaplayıcı (v1.5)
+  // --------------------------------------------------------------------------
+  function isMfbUploader(user) {
+    if (!user) return false;
+    return Boolean(user.isSuperAdmin || String(user.username || '').toLowerCase() === 'mfb');
+  }
+
+  function inferMfbFileType(fileName, stage) {
+    const up = String(fileName || '').toUpperCase();
+    if (stage === 'BASKI_ONAY' || up.includes('BASKI')) return 'BASKI_ONAY';
+    if (up.includes('OGRETMEN') || up.includes('ÖĞRETMEN') || up.includes('CEVAPLI') || up.includes('CEVAP')) return 'OGRETMEN';
+    return 'OGRENCI';
+  }
+
+  function computeAutoUploadPlan(book, user, fileName) {
+    const curStage = (book && book.asama) || 'ILK_YAZIM';
+    const oldRound = Math.max(1, Number((book && book.tur_no) || 1));
+    const mfbSide = isMfbUploader(user);
+
+    if (!mfbSide) {
+      // Yayın tarafı (Hasan, Selin, Figen, diğer editörler ve varsayılan Buğra Küçük) → DAİMA Yayın → MFB
+      let nextStage = 'AI_TASHIHI';
+      let nextRound = 1;
+      let pdfType = 'AI_TASHIH';
+      if (curStage === 'ILK_YAZIM' || curStage === 'AI_TASHIHI') {
+        nextStage = 'AI_TASHIHI';
+        nextRound = 1;
+        pdfType = 'AI_TASHIH';
+      } else if (curStage === 'YAYINA_GONDERILDI') {
+        nextStage = 'CAPRAZ_TASHIH';
+        nextRound = 1;
+        pdfType = 'TASHIH_NOTLU';
+      } else if (curStage === 'CAPRAZ_TASHIH') {
+        nextStage = 'CAPRAZ_TASHIH';
+        nextRound = oldRound;
+        pdfType = 'TASHIH_NOTLU';
+      } else {
+        // DUZELTME_TURU veya BASKI_ONAY sonrası yeni tashih → otomatik Çapraz N+1!
+        nextStage = 'CAPRAZ_TASHIH';
+        nextRound = oldRound + 1;
+        pdfType = 'TASHIH_NOTLU';
+      }
+      const stLbl = stageDisplayLabel(nextStage, nextRound);
+      return {
+        direction: 'YAYINDAN_BANA',
+        stage: nextStage,
+        roundNo: nextRound,
+        pdfType,
+        dirBadgeClass: 'dir-in',
+        dirBadgeText: 'Yayın → MFB',
+        summaryText: `Yüklediğiniz dosya otomatik olarak "${stLbl}" aşamasıyla Mustafa Fatih Bal’a iletilir — başka seçim gerekmez.`,
+        buttonText: 'Tashihi Gönder ve Kaydet ↑'
+      };
+    }
+
+    // MFB tarafı (Mustafa Fatih Bal) → DAİMA MFB → Yayın
+    let nextStage = curStage;
+    let nextRound = oldRound;
+    if (curStage === 'ILK_YAZIM') {
+      nextStage = 'ILK_YAZIM';
+      nextRound = 1;
+    } else if (curStage === 'AI_TASHIHI' || curStage === 'YAYINA_GONDERILDI') {
+      nextStage = 'YAYINA_GONDERILDI';
+      nextRound = 1;
+    } else if (curStage === 'CAPRAZ_TASHIH' || curStage === 'DUZELTME_TURU') {
+      nextStage = 'DUZELTME_TURU';
+      nextRound = oldRound;
+    } else if (curStage === 'BASKI_ONAY') {
+      nextStage = 'BASKI_ONAY';
+      nextRound = oldRound;
+    }
+    const pdfType = inferMfbFileType(fileName, nextStage);
+    const stLbl = stageDisplayLabel(nextStage, nextRound);
+    return {
+      direction: 'BENDEN_YAYINA',
+      stage: nextStage,
+      roundNo: nextRound,
+      pdfType,
+      dirBadgeClass: 'dir-out',
+      dirBadgeText: 'MFB → Yayın',
+      summaryText: `Yüklediğiniz dosya otomatik olarak "${stLbl}" aşamasıyla Yayına gönderilir — sıra otomatik Yayına geçer.`,
+      buttonText: 'Yayına Gönder ve Kaydet ↑'
+    };
+  }
+
+  function applyUploadAutoMode(book) {
+    const isAdmin = Boolean(state.user && state.user.role === 'admin');
+    const curBook = book || (state.activeDetail && state.activeDetail.book) || state.books.find(x => x.id === state.activeBookId) || { asama: 'ILK_YAZIM', tur_no: 1 };
+    const roundNo = Math.max(1, Number(curBook.tur_no || 1));
+    const plan = computeAutoUploadPlan(curBook, state.user, state.selectedFile ? state.selectedFile.name : '');
+
+    // Otomatik akış bilgi bandı
+    const badgeEl = $('#upload-auto-badge');
+    const textEl = $('#upload-auto-text');
+    const bannerEl = $('#upload-auto-banner');
+    if (badgeEl) {
+      badgeEl.className = `dir-badge ${plan.dirBadgeClass}`;
+      badgeEl.textContent = plan.dirBadgeText;
+    }
+    if (textEl) textEl.textContent = plan.summaryText;
+    if (bannerEl) bannerEl.style.background = plan.direction === 'YAYINDAN_BANA' ? '#F3E8FF' : '#FFF7ED';
+
+    const btnStart = $('#btn-start-upload');
+    if (btnStart && !state.uploadAbort) btnStart.textContent = plan.buttonText;
+
+    const noteLbl = $('#upload-note-label');
+    if (noteLbl) noteLbl.textContent = isAdmin ? 'Sürüm / Düzeltme Notu (isteğe bağlı)' : 'Tashih Notu (isteğe bağlı)';
+
+    // Editörlerde gelişmiş ayar kutusu ve açma düğmesi KESİNLİKLE gizli!
+    const advBtn = $('#btn-toggle-upload-adv');
+    const advBox = $('#upload-advanced-box');
+    if (!isAdmin) {
+      if (advBtn) advBtn.hidden = true;
+      if (advBox) advBox.hidden = true;
+      state.uploadAdvancedOverride = false;
+    } else {
+      if (advBtn) advBtn.hidden = false;
+    }
+
+    // Gizli/gelişmiş seçicileri de otomatik planla senkron tut (admin henüz elle değiştirmediyse)
+    const dirSel = $('#upload-direction');
+    const stageSel = $('#upload-stage');
+    const typeSel = $('#upload-type');
+    if (stageSel && !state.uploadAdvancedOverride) {
+      stageSel.innerHTML = `
+        <option value="ILK_YAZIM">1. İlk Yazım (MFB → Yayın)</option>
+        <option value="AI_TASHIHI">2. AI Tashihi (Yayın → MFB)</option>
+        <option value="YAYINA_GONDERILDI">3. Yayına Gönderildi (MFB → Yayın)</option>
+        <option value="CAPRAZ_TASHIH">4. Çapraz Tashih ${curBook.asama === 'DUZELTME_TURU' ? roundNo + 1 : roundNo} (Yayın → MFB)</option>
+        <option value="DUZELTME_TURU">5. Düzeltme Turu ${roundNo} · Son PDF (MFB → Yayın)</option>
+        <option value="BASKI_ONAY">6. Baskı Onayı (Yayın)</option>
+      `;
+    }
+    if (!state.uploadAdvancedOverride) {
+      if (dirSel) dirSel.value = plan.direction;
+      if (stageSel) stageSel.value = plan.stage;
+      if (typeSel) typeSel.value = plan.pdfType;
+      const upSt = $('#upload-update-stage');
+      const repPrev = $('#upload-replace-prev');
+      if (upSt) upSt.checked = true;
+      if (repPrev) repPrev.checked = true;
+    }
+  }
+
   async function openBookDrawer(bookId) {
     state.activeBookId = bookId;
     resetUploadForm();
@@ -760,6 +904,8 @@
       $('#drawer-book-code').textContent = '';
       $('#drawer-book-code').hidden = true;
     }
+    // Çekmece açılır açılmaz (getBook beklemeden) otomatik akışı ve editör sade modunu uygula
+    applyUploadAutoMode(quick);
     $('#drawer-versions').innerHTML = '<p class="book-sub">Sürümler yükleniyor…</p>';
     $('#drawer-notes').innerHTML = '<p class="book-sub">Notlar yükleniyor…</p>';
 
@@ -815,84 +961,50 @@
 
     $('#btn-edit-book').hidden = !isAdmin;
 
-    // 6 adımlı etkileşimli aşama çubuğu
+    // 6 adımlı aşama çubuğu (Adminler tıklayıp değiştirebilir; editörlerde otomatik ilerler)
+    const stHead = $('#drawer-stage-heading');
+    if (stHead) {
+      stHead.textContent = isAdmin
+        ? 'Yayın Süreci Aşaması (Otomatik ilerler · Değiştirmek için tıklayın)'
+        : 'Yayın Süreci Aşaması (Dosya yüklendikçe otomatik ilerler)';
+    }
     $('#drawer-pipeline').innerHTML = STAGES.map(s => {
       const isCur = s.id === book.asama;
       const isPassed = s.sira < st.sira;
       const cls = `pipe-btn ${isCur ? `is-current pill-${s.id}` : isPassed ? 'is-passed' : ''}`;
       const label = (s.id === 'CAPRAZ_TASHIH' || s.id === 'DUZELTME_TURU') ? `${s.kisa} ${roundNo}` : s.kisa;
+      const clickAttr = isAdmin ? `data-set-stage="${esc(s.id)}"` : 'disabled style="cursor:default;opacity:0.95;"';
       return `
-        <button type="button" class="${cls}" data-set-stage="${esc(s.id)}">
+        <button type="button" class="${cls}" ${clickAttr}>
           <span class="pipe-num">${isPassed ? '✓' : s.sira}</span>
           <span>${esc(label)}</span>
         </button>
       `;
     }).join('');
 
-    // Yayın Karar Kutusu: Düzeltme Turu sonrası (veya Baskı Onayı öncesi Editörlere) Baskı Onayı / Çapraz N+1 aç!
+    // Yayın Karar Kutusu: Baskı Onayı Ver (ek tashih için dosya yüklemek yeterli, döngü otomatik ilerler!)
     const decBox = $('#drawer-decision-banner');
     if (book.asama === 'DUZELTME_TURU' || (!isAdmin && book.asama !== 'BASKI_ONAY')) {
       decBox.hidden = false;
       const nextRound = (book.asama === 'DUZELTME_TURU') ? (roundNo + 1) : (book.asama === 'CAPRAZ_TASHIH' ? roundNo + 1 : 1);
-      $('#btn-start-next-cross').textContent = `⇄ Çapraz ${nextRound} Başlat`;
-      $('#btn-start-next-cross').dataset.nextRound = String(nextRound);
+      const nextCrossBtn = $('#btn-start-next-cross');
+      nextCrossBtn.textContent = `⇄ Çapraz ${nextRound} Başlat`;
+      nextCrossBtn.dataset.nextRound = String(nextRound);
+      nextCrossBtn.hidden = !isAdmin;
       if (book.asama === 'DUZELTME_TURU') {
-        $('#decision-title').textContent = `Düzeltme Turu ${roundNo} Son PDF Yayında — Yayın Kararı`;
-        $('#decision-desc').textContent = `Son PDF baskıya uygunsa Baskı Onayı verin; yeni tashih gerekiyorsa Çapraz ${nextRound} açıp notlu PDF yükleyin.`;
+        $('#decision-title').textContent = `Düzeltme Turu ${roundNo} Son Dosya Yayında — Yayın Kararı`;
+        $('#decision-desc').textContent = `Baskıya uygunsa Baskı Onayı verin; ek tashih gerekiyorsa aşağıdan dosyayı yüklemeniz yeterli (sistem otomatik Çapraz ${nextRound} turuna geçirir).`;
       } else {
-        $('#decision-title').textContent = 'Yayın İşlemleri: Baskı Onayı veya Yeni Çapraz Turu';
-        $('#decision-desc').textContent = 'Baskı Onayı yayın ekibi tarafından verilir; gerekirse yeni çapraz tashih turu başlatabilirsiniz.';
+        $('#decision-title').textContent = 'Baskı Onayı Hazır mı?';
+        $('#decision-desc').textContent = 'Kitap baskıya hazırsa Baskı Onayı verebilirsiniz; tashih göndermek için aşağıdan dosya yüklemeniz yeterlidir.';
       }
       $('#btn-give-baski-onay').hidden = isAdmin && book.asama !== 'DUZELTME_TURU';
     } else {
       decBox.hidden = true;
     }
 
-    // Rol + Mevcut Aşamaya Göre Akıllı Yükleme Varsayılanı (Tam Kullanıcının Anlattığı Akış!)
-    const dirSel = $('#upload-direction');
-    const stageSel = $('#upload-stage');
-    const typeSel = $('#upload-type');
-
-    // Aşama seçenek metinlerini mevcut tura göre tazele
-    stageSel.innerHTML = `
-      <option value="ILK_YAZIM">1. İlk Yazım (MFB → Yayın)</option>
-      <option value="AI_TASHIHI">2. AI Tashihi (Yayın → MFB)</option>
-      <option value="YAYINA_GONDERILDI">3. Yayına Gönderildi (MFB → Yayın)</option>
-      <option value="CAPRAZ_TASHIH">4. Çapraz Tashih ${book.asama === 'DUZELTME_TURU' ? roundNo + 1 : roundNo} (Yayın → MFB)</option>
-      <option value="DUZELTME_TURU">5. Düzeltme Turu ${roundNo} · Son PDF (MFB → Yayın)</option>
-      <option value="BASKI_ONAY">6. Baskı Onayı (Yayın)</option>
-    `;
-
-    if (!isAdmin) {
-      // Editör (Hasan / Selin / Figen)
-      dirSel.value = 'YAYINDAN_BANA';
-      if (book.asama === 'ILK_YAZIM') {
-        stageSel.value = 'AI_TASHIHI';
-        typeSel.value = 'AI_TASHIH';
-      } else if (book.asama === 'YAYINA_GONDERILDI' || book.asama === 'DUZELTME_TURU' || book.asama === 'CAPRAZ_TASHIH') {
-        stageSel.value = 'CAPRAZ_TASHIH';
-        typeSel.value = 'TASHIH_NOTLU';
-      } else {
-        stageSel.value = 'AI_TASHIHI';
-        typeSel.value = 'TASHIH_NOTLU';
-      }
-    } else {
-      // Admin (Mustafa Fatih Bal / Buğra Küçük)
-      dirSel.value = 'BENDEN_YAYINA';
-      if (book.asama === 'AI_TASHIHI') {
-        stageSel.value = 'YAYINA_GONDERILDI';
-        typeSel.value = 'OGRENCI';
-      } else if (book.asama === 'CAPRAZ_TASHIH') {
-        stageSel.value = 'DUZELTME_TURU';
-        typeSel.value = 'OGRENCI';
-      } else if (book.asama === 'BASKI_ONAY') {
-        stageSel.value = 'BASKI_ONAY';
-        typeSel.value = 'BASKI_ONAY';
-      } else {
-        stageSel.value = book.asama;
-        typeSel.value = 'OGRENCI';
-      }
-    }
+    // Yükleyene ve kitabın mevcut aşamasına göre otomatik yön/aşama planını uygula
+    applyUploadAutoMode(book);
 
     // Çift yönlü en son PDF kutuları
     const latestOut = versions.find(v => v.direction === 'BENDEN_YAYINA');
@@ -995,6 +1107,7 @@
   function resetUploadForm() {
     state.selectedFile = null;
     state.uploadAbort = null;
+    state.uploadAdvancedOverride = false;
     $('#upload-file-input').value = '';
     $('#dropzone-title').textContent = 'Dosyayı buraya sürükleyin ya da tıklayıp seçin';
     $('#dropzone-sub').textContent = 'PDF, Excel (.xlsx/.xls), Word (.docx/.doc), HTML, görsel, ZIP veya tüm dosyalar · En fazla 2 GB';
@@ -1002,6 +1115,10 @@
     $('#btn-start-upload').disabled = true;
     $('#upload-progress-box').hidden = true;
     $('#upload-progress-fill').style.width = '0%';
+    const advBox = $('#upload-advanced-box');
+    const advBtn = $('#btn-toggle-upload-adv');
+    if (advBox) advBox.hidden = true;
+    if (advBtn) advBtn.textContent = '⚙ Gelişmiş Ayarlar (isteğe bağlı)';
   }
 
   function handleFileSelected(file) {
@@ -1019,6 +1136,7 @@
     $('#dropzone-title').textContent = `Seçilen Dosya: ${file.name}`;
     $('#dropzone-sub').textContent = `Biçim: ${ext} · Boyut: ${formatBytes(file.size)} · Yüklemeye hazır`;
     $('#btn-start-upload').disabled = false;
+    if (!state.uploadAdvancedOverride) applyUploadAutoMode();
   }
 
   async function startChunkedUpload() {
@@ -1026,12 +1144,18 @@
     const bookId = state.activeBookId;
     if (!file || !bookId) return;
 
-    const direction = $('#upload-direction').value;
-    const pdfType = $('#upload-type').value;
-    const stage = $('#upload-stage').value;
+    const isAdmin = Boolean(state.user && state.user.role === 'admin');
+    const curBook = (state.activeDetail && state.activeDetail.book) || state.books.find(x => x.id === bookId);
+    const plan = computeAutoUploadPlan(curBook, state.user, file.name);
+    const useAuto = !isAdmin || !state.uploadAdvancedOverride;
+
+    const direction = useAuto ? plan.direction : $('#upload-direction').value;
+    const pdfType = useAuto ? plan.pdfType : $('#upload-type').value;
+    const stage = useAuto ? plan.stage : $('#upload-stage').value;
+    const roundNo = useAuto ? plan.roundNo : undefined;
     const note = $('#upload-note').value.trim();
-    const updateStage = $('#upload-update-stage').checked;
-    const replacePrevious = $('#upload-replace-prev').checked;
+    const updateStage = useAuto ? true : $('#upload-update-stage').checked;
+    const replacePrevious = useAuto ? true : $('#upload-replace-prev').checked;
 
     const btn = $('#btn-start-upload');
     const progBox = $('#upload-progress-box');
@@ -1056,6 +1180,7 @@
       const initRes = await apiCall({
         action: 'initUpload',
         bookId, direction, pdfType, stage, note,
+        autoRoute: useAuto,
         fileName: file.name, fileSize: file.size,
         mimeType: file.type || guessMimeType(file.name),
         origin: window.location.origin
@@ -1105,7 +1230,8 @@
 
       await apiCall({
         action: 'completeUpload',
-        uploadId: initRes.uploadId, driveFileId, bookId, direction, pdfType, stage,
+        uploadId: initRes.uploadId, driveFileId, bookId, direction, pdfType, stage, roundNo,
+        autoRoute: useAuto,
         updateStage, replacePrevious,
         fileName: initRes.cleanFileName || file.name, fileSize: file.size, note
       });
@@ -1676,6 +1802,22 @@
     });
     $('#btn-start-upload').addEventListener('click', startChunkedUpload);
     $('#btn-cancel-upload').addEventListener('click', () => { if (state.uploadAbort) state.uploadAbort(); });
+    const advBtn = $('#btn-toggle-upload-adv');
+    if (advBtn) {
+      advBtn.addEventListener('click', () => {
+        if (!state.user || state.user.role !== 'admin') return;
+        const box = $('#upload-advanced-box');
+        if (!box) return;
+        box.hidden = !box.hidden;
+        advBtn.textContent = box.hidden ? '⚙ Gelişmiş Ayarlar (isteğe bağlı)' : '▲ Gelişmiş Ayarları Gizle';
+      });
+    }
+    ['#upload-direction', '#upload-type', '#upload-stage', '#upload-update-stage', '#upload-replace-prev'].forEach(sel => {
+      const el = $(sel);
+      if (el) el.addEventListener('change', () => {
+        if (state.user && state.user.role === 'admin') state.uploadAdvancedOverride = true;
+      });
+    });
 
     // Kitap içi not
     $('#note-form').addEventListener('submit', async (e) => {
