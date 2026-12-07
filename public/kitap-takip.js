@@ -261,10 +261,25 @@
     $('#btn-logout').hidden = false;
     $('#btn-password-open').hidden = false;
     $('#btn-logs-modal').hidden = !isMfb;          // YALNIZCA MFB!
-    $('#btn-drive-setup').hidden = !isAdmin;
+    $('#btn-drive-setup').hidden = !isMfb;         // YALNIZCA MFB!
     $('#btn-new-book').hidden = !isAdmin;          // MFB + Buğra Küçük yeni kitap ekleyebilir
     $('#btn-editors-modal').hidden = !isAdmin;
     $('#btn-sync-sonpdf').hidden = !(isAdmin && state.mode === 'local');
+    $('#search-input').placeholder = isMfb
+      ? 'Kitap adı, kod (BD8MAT, SB8, YAZ2D…), ders veya not ara…'
+      : 'Kitap adı, sınıf, ders veya not ara…';
+
+    // Editörlerde ve Buğra Küçük'te yalnızca Tablo görünümü; 3 görünüm geçişi yalnız MFB'de
+    const viewTabsEl = $('.view-tabs');
+    if (viewTabsEl) viewTabsEl.hidden = !isMfb;
+    if (!isMfb) {
+      state.viewMode = 'table';
+    }
+    $$('.view-tab').forEach(t => {
+      const active = t.dataset.view === state.viewMode;
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', String(active));
+    });
 
     populateFilters();
     renderStageStrip();
@@ -387,8 +402,10 @@
       return;
     }
 
-    if (state.viewMode === 'kanban') renderKanban(container, list);
-    else if (state.viewMode === 'table') renderTable(container, list);
+    const isMfb = Boolean(state.user && state.user.isSuperAdmin);
+    const effectiveView = isMfb ? state.viewMode : 'table';
+    if (effectiveView === 'kanban') renderKanban(container, list);
+    else if (effectiveView === 'table') renderTable(container, list);
     else renderCards(container, list);
   }
 
@@ -547,12 +564,13 @@
   }
 
   function renderTable(container, list) {
+    const isMfb = Boolean(state.user && state.user.isSuperAdmin);
     container.innerHTML = `
       <div class="table-wrap">
         <table class="books-table">
           <thead>
             <tr>
-              <th>Kod</th>
+              ${isMfb ? '<th>Kod</th>' : ''}
               <th>Kitap</th>
               <th>Aşama / Sıra</th>
               <th>MFB → Yayın (Son PDF)</th>
@@ -567,7 +585,7 @@
               const turn = turnBannerInfo(b.asama, b.tur_no);
               return `
                 <tr>
-                  <td><span class="code-chip">${esc(b.kod)}</span></td>
+                  ${isMfb ? `<td><span class="code-chip">${esc(b.kod)}</span></td>` : ''}
                   <td>
                     <strong style="display:block;">${esc(b.ad)}</strong>
                     <span class="book-sub">${esc([b.yayinevi, b.sinif ? b.sinif + '. Sınıf' : '', b.sayfa_ogrenci ? b.sayfa_ogrenci + ' sayfa' : ''].filter(Boolean).join(' · '))}</span>
@@ -578,12 +596,18 @@
                   </td>
                   <td>
                     ${b.latestOut
-                      ? `<a class="btn btn-sm btn-orange" href="${esc(b.latestOut.downloadUrl)}" target="_blank" rel="noopener" download="${esc(b.latestOut.fileName)}" data-dl-log-kod="${esc(b.kod)}" data-dl-log-file="${esc(b.latestOut.fileName)}">↓ ${formatBytes(b.latestOut.fileSize)}</a>`
+                      ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                           <a class="btn btn-sm btn-orange" href="${esc(b.latestOut.downloadUrl)}" target="_blank" rel="noopener" download="${esc(b.latestOut.fileName)}" data-dl-log-kod="${esc(b.kod)}" data-dl-log-file="${esc(b.latestOut.fileName)}">↓ ${b.latestOut.pageCount ? b.latestOut.pageCount + ' s. · ' : ''}${formatBytes(b.latestOut.fileSize)}</a>
+                           <button type="button" class="btn btn-sm" data-preview-url="${esc(b.latestOut.previewUrl)}" data-preview-dl="${esc(b.latestOut.downloadUrl)}" data-preview-name="${esc(b.latestOut.fileName)}" data-preview-kod="${esc(b.kod)}">Bak</button>
+                         </div>`
                       : '<span class="book-sub">Yok</span>'}
                   </td>
                   <td>
                     ${b.latestIn
-                      ? `<a class="btn btn-sm btn-purple" href="${esc(b.latestIn.downloadUrl)}" target="_blank" rel="noopener" download="${esc(b.latestIn.fileName)}" data-dl-log-kod="${esc(b.kod)}" data-dl-log-file="${esc(b.latestIn.fileName)}">↓ ${formatBytes(b.latestIn.fileSize)}</a>`
+                      ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+                           <a class="btn btn-sm btn-purple" href="${esc(b.latestIn.downloadUrl)}" target="_blank" rel="noopener" download="${esc(b.latestIn.fileName)}" data-dl-log-kod="${esc(b.kod)}" data-dl-log-file="${esc(b.latestIn.fileName)}">↓ ${b.latestIn.pageCount ? b.latestIn.pageCount + ' s. · ' : ''}${formatBytes(b.latestIn.fileSize)}</a>
+                           <button type="button" class="btn btn-sm" data-preview-url="${esc(b.latestIn.previewUrl)}" data-preview-dl="${esc(b.latestIn.downloadUrl)}" data-preview-name="${esc(b.latestIn.fileName)}" data-preview-kod="${esc(b.kod)}">Bak</button>
+                         </div>`
                       : '<span class="book-sub">Yok</span>'}
                   </td>
                   <td><button type="button" class="btn btn-sm btn-yellow" data-open-book="${esc(b.id)}">Aç / Yükle</button></td>
@@ -640,8 +664,10 @@
     const roundNo = Number(book.tur_no || 1);
     const stLabel = stageDisplayLabel(book.asama, roundNo);
     const isAdmin = state.user && state.user.role === 'admin';
+    const isMfb = Boolean(state.user && state.user.isSuperAdmin);
 
-    $('#drawer-book-code').textContent = book.kod;
+    $('#drawer-book-code').textContent = isMfb ? book.kod : '';
+    $('#drawer-book-code').hidden = !isMfb;
     $('#drawer-book-pub').textContent = book.yayinevi;
     const pill = $('#drawer-book-stage-pill');
     pill.className = `stage-pill pill-${book.asama}`;
@@ -1282,6 +1308,7 @@
 
     $$('.view-tab').forEach(tab => {
       tab.addEventListener('click', () => {
+        if (!state.user || !state.user.isSuperAdmin) return;
         state.viewMode = tab.dataset.view;
         $$('.view-tab').forEach(t => {
           const active = t.dataset.view === state.viewMode;
