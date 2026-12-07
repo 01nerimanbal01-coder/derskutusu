@@ -461,12 +461,13 @@
       const pages = (b.latestOut && b.latestOut.pageCount) || b.sayfa_ogrenci || 0;
       const latestSize = b.latestOut ? formatBytes(b.latestOut.fileSize) : '';
       const coverUrl = b.coverThumbUrl || (b.latestOut && b.latestOut.thumbUrl) || (b.latestIn && b.latestIn.thumbUrl) || '';
-      const coverHtml = coverUrl
-        ? `<img src="${esc(coverUrl)}" referrerpolicy="no-referrer" alt="${esc(b.ad)} kapak önizlemesi" loading="${idx < 6 ? 'eager' : 'lazy'}">`
-        : `<div class="book-cover-fallback ${pubClass(b.yayinevi)}">
+      const fallbackHtml = `<div class="book-cover-fallback ${pubClass(b.yayinevi)}">
              <span style="font-size:32px;font-weight:700;">${esc(b.kod)}</span>
              <span style="font-size:13px;opacity:0.9;">${esc(b.yayinevi)} · ${esc(b.sinif || '')}. Sınıf</span>
            </div>`;
+      const coverHtml = coverUrl
+        ? `${fallbackHtml}<img src="${esc(coverUrl)}" referrerpolicy="no-referrer" alt="" loading="${idx < 6 ? 'eager' : 'lazy'}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;" onerror="this.remove()">`
+        : fallbackHtml;
 
       return `
         <article class="book-card" data-book-id="${esc(b.id)}">
