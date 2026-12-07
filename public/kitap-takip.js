@@ -286,11 +286,30 @@
     renderBooks();
   }
 
+  function sanitizeUserUtf8(u, editors, fallbackUser) {
+    if (!u) return u;
+    const out = Object.assign({}, u);
+    const knownNames = { mfb: 'Mustafa Fatih Bal', bugra: 'Buğra Küçük', hasan: 'Hasan Tonguç', selin: 'Selin', figen: 'Figen' };
+    const fromEd = Array.isArray(editors) ? editors.find(e => e.id === out.id || e.username === out.username) : null;
+    if (!out.displayName || out.displayName.includes('?')) {
+      if (fromEd && fromEd.displayName && !fromEd.displayName.includes('?')) out.displayName = fromEd.displayName;
+      else if (fallbackUser && fallbackUser.username === out.username && fallbackUser.displayName && !fallbackUser.displayName.includes('?')) out.displayName = fallbackUser.displayName;
+      else if (knownNames[out.username]) out.displayName = knownNames[out.username];
+    }
+    if (out.publisherLabel && out.publisherLabel.includes('?')) {
+      if (fromEd && fromEd.publisherLabel && !fromEd.publisherLabel.includes('?')) out.publisherLabel = fromEd.publisherLabel;
+      else if (fallbackUser && fallbackUser.username === out.username && fallbackUser.publisherLabel && !fallbackUser.publisherLabel.includes('?')) out.publisherLabel = fallbackUser.publisherLabel;
+    }
+    return out;
+  }
+
   function applyBootstrap(res) {
     state.mode = res.mode || state.mode;
-    state.user = res.user;
-    state.books = res.books || [];
+    let cachedUser = null;
+    try { cachedUser = JSON.parse(localStorage.getItem(LS_USER) || 'null'); } catch {}
     state.editors = res.editors || [];
+    state.user = sanitizeUserUtf8(res.user, state.editors, state.user || cachedUser);
+    state.books = res.books || [];
     state.settings = res.settings || {};
     localStorage.setItem(LS_USER, JSON.stringify(state.user));
 
@@ -1273,7 +1292,9 @@
           expectedRole: state.loginRole
         });
         state.token = loginRes.token;
+        state.user = loginRes.user || null;
         localStorage.setItem(LS_TOKEN, state.token);
+        if (state.user) localStorage.setItem(LS_USER, JSON.stringify(state.user));
         const boot = await apiCall({ action: 'bootstrap' });
         applyBootstrap(boot);
         $('#login-password').value = '';
