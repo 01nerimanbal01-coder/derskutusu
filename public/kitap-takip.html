@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="kitap-takip.css?v=20261207-1">
+  <link rel="stylesheet" href="kitap-takip.css?v=20261207-5">
 </head>
 <body>
   <!-- Üst Menü (Ders Kutusu Bağlantı Köprüsü) -->
@@ -239,7 +239,7 @@
       </div>
 
       <div class="toolbar-right">
-        <div class="view-tabs" role="tablist" aria-label="Görünüm biçimi">
+        <div class="view-tabs" role="tablist" aria-label="Görünüm biçimi" hidden>
           <button type="button" class="view-tab is-active" data-view="cards" role="tab" aria-selected="true">Kartlar</button>
           <button type="button" class="view-tab" data-view="kanban" role="tab" aria-selected="false">Aşama Panosu</button>
           <button type="button" class="view-tab" data-view="table" role="tab" aria-selected="false">Tablo</button>
@@ -269,7 +269,7 @@
       <div class="drawer-head">
         <div style="min-width:0;flex:1;">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span id="drawer-book-code" class="code-chip">BD8MAT</span>
+            <span id="drawer-book-code" class="code-chip" hidden></span>
             <span id="drawer-book-pub" class="code-chip">TNGC</span>
             <span id="drawer-book-stage-pill" class="stage-pill pill-ILK_YAZIM">İlk Yazım</span>
           </div>
@@ -375,7 +375,7 @@
               </label>
               <label id="upload-replace-wrap" class="check-row">
                 <input id="upload-replace-prev" type="checkbox" checked>
-                <span>Aynı yön+türdeki eski sürümü pasifleştir (en güncel öne çıksın)</span>
+                <span>Yeni yüklenen PDF’i en güncel olarak öne çıkar (eski PDF’ler silinmez, aşağıda indirilebilir kalır)</span>
               </label>
             </div>
 
@@ -404,7 +404,7 @@
         <!-- Tüm PDF Sürüm Geçmişi -->
         <section class="kart-kutu">
           <div class="kart-kutu-baslik">
-            <span>Tüm PDF Sürümleri</span>
+            <span>Tüm PDF Sürümleri (Güncel + Eski Sürümler · Hepsi İndirilebilir)</span>
             <span id="drawer-ver-count" class="code-chip num">0 dosya</span>
           </div>
           <div id="drawer-versions" class="version-list"></div>
@@ -721,10 +721,71 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- MODAL 7: PDF SÜRÜMÜ DÜZENLE / AD DEĞİŞTİR (MFB & BUĞRA KÜÇÜK)          -->
+  <!-- ===================================================================== -->
+  <div id="modal-version-edit" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-version-edit-title" style="max-width:560px;">
+      <div class="modal-head">
+        <h3 id="modal-version-edit-title">PDF Sürümünü Düzenle / Ad Değiştir</h3>
+        <button type="button" class="btn btn-sm btn-icon" data-close-modal="modal-version-edit" aria-label="Kapat">✕</button>
+      </div>
+      <form id="version-edit-form">
+        <div class="modal-body">
+          <input id="vf-id" type="hidden">
+          <div class="form-group">
+            <label for="vf-filename">PDF Dosya Adı (.pdf) *</label>
+            <input id="vf-filename" class="input" type="text" required placeholder="örn. 0DAN4-OGRETMEN-SON.pdf">
+            <p class="book-sub" style="margin:4px 0 0;">Dosya adı Google Drive üzerinde de güncellenir.</p>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="vf-direction">Gönderim Yönü</label>
+              <select id="vf-direction" class="select">
+                <option value="BENDEN_YAYINA">MFB → Yayın (Giden)</option>
+                <option value="YAYINDAN_BANA">Yayın → MFB (Gelen)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="vf-type">PDF Türü</label>
+              <select id="vf-type" class="select">
+                <option value="OGRENCI">Öğrenci Baskısı</option>
+                <option value="OGRETMEN">Öğretmen / Cevaplı</option>
+                <option value="TASHIH_NOTLU">Çapraz Tashih (Notlu PDF)</option>
+                <option value="AI_TASHIH">AI Tashih Raporu</option>
+                <option value="BASKI_ONAY">BASKI ONAY PDF</option>
+                <option value="DIGER">Diğer</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="vf-stage">İlgili Aşama</label>
+            <select id="vf-stage" class="select">
+              <option value="ILK_YAZIM">1. İlk Yazım</option>
+              <option value="AI_TASHIHI">2. AI Tashihi</option>
+              <option value="YAYINA_GONDERILDI">3. Yayına Gönderildi</option>
+              <option value="CAPRAZ_TASHIH">4. Çapraz Tashih</option>
+              <option value="DUZELTME_TURU">5. Düzeltme Turu</option>
+              <option value="BASKI_ONAY">6. Baskı Onayı</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="vf-note">Sürüm / Tashih Notu</label>
+            <input id="vf-note" class="input" type="text" placeholder="Sürüm açıklaması veya tashih notu…">
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="modal-version-edit">Vazgeç</button>
+          <button id="btn-save-version-edit" type="submit" class="btn btn-orange">Değişiklikleri Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Bildirim Kutuları -->
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
-  <script src="kitap-takip-ayar.js?v=20261207-1"></script>
-  <script src="kitap-takip.js?v=20261207-1"></script>
+  <script src="kitap-takip-ayar.js?v=20261207-5"></script>
+  <script src="kitap-takip.js?v=20261207-5"></script>
 </body>
 </html>

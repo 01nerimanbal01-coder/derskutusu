@@ -1887,6 +1887,80 @@ textarea:focus-visible {
   }
 }
 
+/* Tablo içi açılır eski PDF sürümleri (her yeni yüklemede eskiler de indirilebilir kalır) */
+.table-pdf-fname {
+  font-size: 11px;
+  color: var(--ink-soft);
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 3px;
+}
+
+.table-old-vers {
+  margin-top: 5px;
+  font-size: 11.5px;
+}
+
+.table-old-vers summary {
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-weight: 700;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #F4F4F5;
+  border: 1.5px solid #D4D4D8;
+  user-select: none;
+}
+
+.table-old-vers summary::-webkit-details-marker {
+  display: none;
+}
+
+.table-old-vers[open] summary {
+  background: #FEF3C7;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.table-old-vers-list {
+  margin-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #FAFAFA;
+  border: 1.5px solid #E4E4E7;
+}
+
+.table-old-ver-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-bottom: 5px;
+  border-bottom: 1px dashed #E4E4E7;
+}
+
+.table-old-ver-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.table-old-ver-meta {
+  font-size: 10.5px;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 230px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     transition-duration: 0.01ms !important;

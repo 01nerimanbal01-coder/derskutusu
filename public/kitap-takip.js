@@ -29,7 +29,7 @@
 
   const state = {
     mode: 'local',
-    token: localStorage.getItem(LS_TOKEN) || '',
+    token: sessionStorage.getItem(LS_TOKEN) || '',
     user: null,
     loginRole: 'admin',
     books: [],
@@ -188,6 +188,8 @@
   // Başlangıç
   // --------------------------------------------------------------------------
   async function initApp() {
+    // Eski 7 günlük localStorage oturumlarını temizle (yalnızca açık sekme boyunca oturum tutulur)
+    try { localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_USER); } catch {}
     if (CFG.DERSKUTUSU_URL) $('#dk-back-link').href = CFG.DERSKUTUSU_URL;
     bindEvents();
     await checkConnection();
@@ -230,8 +232,9 @@
   function clearSession() {
     state.token = '';
     state.user = null;
-    localStorage.removeItem(LS_TOKEN);
-    localStorage.removeItem(LS_USER);
+    sessionStorage.removeItem(LS_TOKEN);
+    sessionStorage.removeItem(LS_USER);
+    try { localStorage.removeItem(LS_TOKEN); localStorage.removeItem(LS_USER); } catch {}
   }
 
   function showLogin() {
@@ -243,6 +246,7 @@
     $('#btn-drive-setup').hidden = true;
     $('#btn-logs-modal').hidden = true;
     $('#login-error').hidden = true;
+    const vt = $('.view-tabs'); if (vt) { vt.hidden = true; vt.style.display = 'none'; }
     $('#login-username').focus();
   }
 
@@ -271,7 +275,10 @@
 
     // Editörlerde ve Buğra Küçük'te yalnızca Tablo görünümü; 3 görünüm geçişi yalnız MFB'de
     const viewTabsEl = $('.view-tabs');
-    if (viewTabsEl) viewTabsEl.hidden = !isMfb;
+    if (viewTabsEl) {
+      viewTabsEl.hidden = !isMfb;
+      viewTabsEl.style.display = isMfb ? '' : 'none';
+    }
     if (!isMfb) {
       state.viewMode = 'table';
     }
@@ -303,15 +310,28 @@
     return out;
   }
 
+  function samePersonName(a, b) {
+    const na = String(a || '').trim().toLowerCase();
+    const nb = String(b || '').trim().toLowerCase();
+    if (!na || !nb) return false;
+    if (na === nb) return true;
+    const matchQ = (pat, txt) => {
+      if (!pat.includes('?')) return false;
+      const re = new RegExp('^' + pat.replace(/[.*+?^${}()|[\]\\]/g, m => (m === '?' ? '.' : '\\' + m)) + '$');
+      return re.test(txt);
+    };
+    return matchQ(na, nb) || matchQ(nb, na);
+  }
+
   function applyBootstrap(res) {
     state.mode = res.mode || state.mode;
     let cachedUser = null;
-    try { cachedUser = JSON.parse(localStorage.getItem(LS_USER) || 'null'); } catch {}
+    try { cachedUser = JSON.parse(sessionStorage.getItem(LS_USER) || 'null'); } catch {}
     state.editors = res.editors || [];
     state.user = sanitizeUserUtf8(res.user, state.editors, state.user || cachedUser);
     state.books = res.books || [];
     state.settings = res.settings || {};
-    localStorage.setItem(LS_USER, JSON.stringify(state.user));
+    sessionStorage.setItem(LS_USER, JSON.stringify(state.user));
 
     const driveLink = $('#btn-open-drive-folder');
     if (state.settings.driveFolderUrl) {
@@ -582,6 +602,43 @@
     }).join('') + `</div>`;
   }
 
+  function renderTablePdfCell(versList, latestVer, bookKod, btnClass) {
+    const list = Array.isArray(versList) && versList.length ? versList : (latestVer ? [latestVer] : []);
+    if (!list.length) return '<span class="book-sub">Yok</span>';
+    const top = list[0];
+    const older = list.slice(1);
+    const total = list.length;
+    return `
+      <div>
+        <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
+          <a class="btn btn-sm ${btnClass}" href="${esc(top.downloadUrl)}" target="_blank" rel="noopener" download="${esc(top.fileName)}" data-dl-log-kod="${esc(bookKod)}" data-dl-log-file="${esc(top.fileName)}">↓ ${top.pageCount ? top.pageCount + ' s. · ' : ''}${formatBytes(top.fileSize)}</a>
+          <button type="button" class="btn btn-sm" data-preview-url="${esc(top.previewUrl)}" data-preview-dl="${esc(top.downloadUrl)}" data-preview-name="${esc(top.fileName)}" data-preview-kod="${esc(bookKod)}">Bak</button>
+        </div>
+        <div class="table-pdf-fname" title="${esc(top.fileName)}">${esc(top.fileName)}</div>
+        ${older.length ? `
+          <details class="table-old-vers">
+            <summary>📂 +${older.length} eski sürüm ▾</summary>
+            <div class="table-old-vers-list">
+              ${older.map((ov, idx) => {
+                const verNo = total - idx - 1;
+                return `
+                  <div class="table-old-ver-item">
+                    <div class="table-old-ver-meta" title="${esc(ov.fileName)}"><strong>#${verNo}</strong> ${esc(ov.fileName)}</div>
+                    <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
+                      <a class="btn btn-sm btn-blue" style="padding:2px 7px;font-size:11px;" href="${esc(ov.downloadUrl)}" target="_blank" rel="noopener" download="${esc(ov.fileName)}" data-dl-log-kod="${esc(bookKod)}" data-dl-log-file="${esc(ov.fileName)}">↓ ${formatBytes(ov.fileSize)}</a>
+                      <button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:11px;" data-preview-url="${esc(ov.previewUrl)}" data-preview-dl="${esc(ov.downloadUrl)}" data-preview-name="${esc(ov.fileName)}" data-preview-kod="${esc(bookKod)}">Bak</button>
+                      <span class="book-sub" style="font-size:10px;">${formatDate(ov.createdAt)}</span>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </details>
+        ` : ''}
+      </div>
+    `;
+  }
+
   function renderTable(container, list) {
     const isMfb = Boolean(state.user && state.user.isSuperAdmin);
     container.innerHTML = `
@@ -592,8 +649,8 @@
               ${isMfb ? '<th>Kod</th>' : ''}
               <th>Kitap</th>
               <th>Aşama / Sıra</th>
-              <th>MFB → Yayın (Son PDF)</th>
-              <th>Yayın → MFB (Tashih)</th>
+              <th>MFB → Yayın (Güncel &amp; Eski PDF)</th>
+              <th>Yayın → MFB (Tashih &amp; Eski PDF)</th>
               <th>İşlem</th>
             </tr>
           </thead>
@@ -602,6 +659,12 @@
               const st = STAGE_MAP[b.asama] || STAGES[0];
               const stLabel = stageDisplayLabel(b.asama, b.tur_no);
               const turn = turnBannerInfo(b.asama, b.tur_no);
+              const outVers = Array.isArray(b.outVersions) && b.outVersions.length
+                ? b.outVersions
+                : (Array.isArray(b.latestOutList) && b.latestOutList.length ? b.latestOutList : (b.latestOut ? [b.latestOut] : []));
+              const inVers = Array.isArray(b.inVersions) && b.inVersions.length
+                ? b.inVersions
+                : (b.latestIn ? [b.latestIn] : []);
               return `
                 <tr>
                   ${isMfb ? `<td><span class="code-chip">${esc(b.kod)}</span></td>` : ''}
@@ -613,23 +676,14 @@
                     <span class="stage-pill pill-${esc(b.asama)}">${st.icon} ${esc(stLabel)}</span>
                     <div class="book-sub" style="margin-top:3px;">${esc(turn.text)}</div>
                   </td>
+                  <td>${renderTablePdfCell(outVers, b.latestOut, b.kod, 'btn-orange')}</td>
+                  <td>${renderTablePdfCell(inVers, b.latestIn, b.kod, 'btn-purple')}</td>
                   <td>
-                    ${b.latestOut
-                      ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-                           <a class="btn btn-sm btn-orange" href="${esc(b.latestOut.downloadUrl)}" target="_blank" rel="noopener" download="${esc(b.latestOut.fileName)}" data-dl-log-kod="${esc(b.kod)}" data-dl-log-file="${esc(b.latestOut.fileName)}">↓ ${b.latestOut.pageCount ? b.latestOut.pageCount + ' s. · ' : ''}${formatBytes(b.latestOut.fileSize)}</a>
-                           <button type="button" class="btn btn-sm" data-preview-url="${esc(b.latestOut.previewUrl)}" data-preview-dl="${esc(b.latestOut.downloadUrl)}" data-preview-name="${esc(b.latestOut.fileName)}" data-preview-kod="${esc(b.kod)}">Bak</button>
-                         </div>`
-                      : '<span class="book-sub">Yok</span>'}
+                    <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+                      <button type="button" class="btn btn-sm btn-yellow" data-open-book="${esc(b.id)}">PDF Yükle / Sürümler (${b.versionCount || 0})</button>
+                      ${(b.versionCount || 0) > 1 ? `<span class="book-sub" style="font-size:11px;cursor:pointer;text-decoration:underline;" data-open-book="${esc(b.id)}">📂 Tüm sürümler (${b.versionCount} PDF)</span>` : ''}
+                    </div>
                   </td>
-                  <td>
-                    ${b.latestIn
-                      ? `<div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
-                           <a class="btn btn-sm btn-purple" href="${esc(b.latestIn.downloadUrl)}" target="_blank" rel="noopener" download="${esc(b.latestIn.fileName)}" data-dl-log-kod="${esc(b.kod)}" data-dl-log-file="${esc(b.latestIn.fileName)}">↓ ${b.latestIn.pageCount ? b.latestIn.pageCount + ' s. · ' : ''}${formatBytes(b.latestIn.fileSize)}</a>
-                           <button type="button" class="btn btn-sm" data-preview-url="${esc(b.latestIn.previewUrl)}" data-preview-dl="${esc(b.latestIn.downloadUrl)}" data-preview-name="${esc(b.latestIn.fileName)}" data-preview-kod="${esc(b.kod)}">Bak</button>
-                         </div>`
-                      : '<span class="book-sub">Yok</span>'}
-                  </td>
-                  <td><button type="button" class="btn btn-sm btn-yellow" data-open-book="${esc(b.id)}">Aç / Yükle</button></td>
                 </tr>
               `;
             }).join('')}
@@ -648,11 +702,16 @@
     $('#drawer-backdrop').hidden = false;
     document.body.style.overflow = 'hidden';
 
+    const isMfb = Boolean(state.user && state.user.isSuperAdmin);
     const quick = state.books.find(x => x.id === bookId);
     if (quick) {
-      $('#drawer-book-code').textContent = quick.kod;
+      $('#drawer-book-code').textContent = isMfb ? quick.kod : '';
+      $('#drawer-book-code').hidden = !isMfb;
       $('#drawer-book-pub').textContent = quick.yayinevi;
       $('#drawer-book-title').textContent = quick.ad;
+    } else {
+      $('#drawer-book-code').textContent = '';
+      $('#drawer-book-code').hidden = true;
     }
     $('#drawer-versions').innerHTML = '<p class="book-sub">Sürümler yükleniyor…</p>';
     $('#drawer-notes').innerHTML = '<p class="book-sub">Notlar yükleniyor…</p>';
@@ -799,22 +858,29 @@
     if (versions.length === 0) {
       $('#drawer-versions').innerHTML = '<p class="book-sub" style="margin:6px 0;">Henüz PDF yüklenmemiş. Yukarıdaki alandan 2 GB’a kadar PDF yükleyebilirsiniz.</p>';
     } else {
-      $('#drawer-versions').innerHTML = versions.map(v => {
+      const totalVers = versions.length;
+      $('#drawer-versions').innerHTML = versions.map((v, idx) => {
+        const verNo = totalVers - idx;
         const isOut = v.direction === 'BENDEN_YAYINA';
         const isBaski = v.pdfType === 'BASKI_ONAY' || v.stage === 'BASKI_ONAY';
-        const canDel = isAdmin || (state.user && v.uploaderName === state.user.displayName);
+        const isOwner = Boolean(state.user && ((v.uploaderId && v.uploaderId === state.user.id) || samePersonName(v.uploaderName, state.user.displayName)));
+        const canEdit = Boolean(isAdmin);
+        const canDel = Boolean(isAdmin || isOwner);
         const stLbl = stageDisplayLabel(v.stage, v.roundNo);
         const pgTxt = v.pageCount ? `${v.pageCount} sayfa · ` : '';
         return `
           <div class="version-row ${isBaski ? 'is-baski' : ''}">
             <div class="version-main">
               <div class="version-title-line">
+                <span class="code-chip num" style="background:#FEF3C7;">Sürüm #${verNo}</span>
                 <span class="dir-badge ${isOut ? 'dir-out' : 'dir-in'}" style="font-size:10.5px;padding:2px 8px;">
                   ${isOut ? 'MFB → Yayın' : 'Yayın → MFB'}
                 </span>
                 <span class="code-chip">${esc(PDF_TYPE_LABELS[v.pdfType] || v.pdfType)}</span>
                 <span class="code-chip">${esc(stLbl)}</span>
-                ${v.isLatest ? '<span class="stage-pill pill-BASKI_ONAY" style="font-size:10px;padding:1px 7px;">GÜNCEL</span>' : ''}
+                ${v.isLatest
+                  ? '<span class="stage-pill pill-BASKI_ONAY" style="font-size:10px;padding:1px 7px;">EN GÜNCEL</span>'
+                  : '<span class="code-chip" style="font-size:10px;padding:1px 7px;background:#F4F4F5;color:#52525B;">ESKİ SÜRÜM</span>'}
               </div>
               <div class="version-fname">${esc(v.fileName)}</div>
               <div class="version-meta num">
@@ -828,7 +894,8 @@
               <button type="button" class="btn btn-sm"
                  data-preview-url="${esc(v.previewUrl)}" data-preview-dl="${esc(v.downloadUrl)}"
                  data-preview-name="${esc(v.fileName)}" data-preview-kod="${esc(book.kod)}">Önizle</button>
-              ${canDel ? `<button type="button" class="btn btn-sm btn-danger" data-delete-ver="${esc(v.id)}">Sil</button>` : ''}
+              ${canEdit ? `<button type="button" class="btn btn-sm btn-yellow" data-edit-ver="${esc(v.id)}">Düzenle</button>` : ''}
+              ${canDel ? `<button type="button" class="btn btn-sm btn-danger" data-delete-ver="${esc(v.id)}" data-delete-ver-name="${esc(v.fileName)}">Sil</button>` : ''}
             </div>
           </div>
         `;
@@ -1293,8 +1360,8 @@
         });
         state.token = loginRes.token;
         state.user = loginRes.user || null;
-        localStorage.setItem(LS_TOKEN, state.token);
-        if (state.user) localStorage.setItem(LS_USER, JSON.stringify(state.user));
+        sessionStorage.setItem(LS_TOKEN, state.token);
+        if (state.user) sessionStorage.setItem(LS_USER, JSON.stringify(state.user));
         const boot = await apiCall({ action: 'bootstrap' });
         applyBootstrap(boot);
         $('#login-password').value = '';
@@ -1438,14 +1505,31 @@
         return;
       }
 
+      const editVerBtn = e.target.closest('[data-edit-ver]');
+      if (editVerBtn && state.activeBookId && state.activeDetail && state.user && state.user.role === 'admin') {
+        const ver = (state.activeDetail.versions || []).find(v => v.id === editVerBtn.dataset.editVer);
+        if (ver) {
+          $('#vf-id').value = ver.id;
+          $('#vf-filename').value = ver.fileName || '';
+          $('#vf-direction').value = ver.direction || 'BENDEN_YAYINA';
+          $('#vf-type').value = ver.pdfType || 'OGRENCI';
+          $('#vf-stage').value = ver.stage || 'ILK_YAZIM';
+          $('#vf-note').value = ver.note || '';
+          openModal('modal-version-edit');
+          $('#vf-filename').focus();
+        }
+        return;
+      }
+
       const delVerBtn = e.target.closest('[data-delete-ver]');
       if (delVerBtn && state.activeBookId) {
-        if (!confirm('Bu PDF sürümünü listeden kaldırmak istediğinize emin misiniz?')) return;
+        const fname = delVerBtn.dataset.deleteVerName || 'Bu PDF';
+        if (!confirm(`"${fname}" sürümünü silmek istediğinize emin misiniz?`)) return;
         try {
           await apiCall({
             action: 'deleteVersion',
             versionId: delVerBtn.dataset.deleteVer,
-            trashDriveFile: state.user && state.user.role === 'admin'
+            trashDriveFile: true
           });
           const [d, b] = await Promise.all([
             apiCall({ action: 'getBook', bookId: state.activeBookId }),
@@ -1455,7 +1539,7 @@
           applyBootstrap(b);
           renderDrawerDetail();
           renderBooks();
-          toast('PDF sürümü kaldırıldı.', 'info');
+          toast('PDF sürümü silindi.', 'info');
         } catch (err) {
           toast(err.message, 'err');
         }
@@ -1753,7 +1837,7 @@
       try {
         const files = await ensureSetupFilesLoaded();
         await navigator.clipboard.writeText(files.codeGs);
-        toast('Code.gs (v1.2 — Log + Çapraz 2/3 + Buğra Admin) panoya kopyalandı!', 'ok');
+        toast('Code.gs (v1.3 — Eski/Yeni PDF + Ad Değiştir/Düzenle + Yetkili Silme) panoya kopyalandı!', 'ok');
       } catch (err) {
         toast(err.message, 'err');
       }
@@ -1769,9 +1853,53 @@
       }
     });
 
+    $('#version-edit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const versionId = $('#vf-id').value;
+      const fileName = $('#vf-filename').value.trim();
+      if (!versionId || !fileName) {
+        toast('PDF dosya adı boş olamaz.', 'err');
+        return;
+      }
+      const btn = $('#btn-save-version-edit');
+      btn.disabled = true;
+      try {
+        await apiCall({
+          action: 'updateVersion',
+          versionId,
+          fileName,
+          direction: $('#vf-direction').value,
+          pdfType: $('#vf-type').value,
+          stage: $('#vf-stage').value,
+          note: $('#vf-note').value.trim()
+        });
+        closeModal('modal-version-edit');
+        if (state.activeBookId) {
+          const [d, b] = await Promise.all([
+            apiCall({ action: 'getBook', bookId: state.activeBookId }),
+            apiCall({ action: 'bootstrap' })
+          ]);
+          state.activeDetail = d;
+          applyBootstrap(b);
+          renderDrawerDetail();
+          renderBooks();
+        }
+        toast('PDF sürümü güncellendi.', 'ok');
+      } catch (err) {
+        const msg = String(err.message || err);
+        if (msg.includes('Bilinmeyen işlem: updateVersion')) {
+          toast('PDF düzenleme/ad değiştirme için Google Apps Script kodunu v1.3 ile yenileyin (aynı bağlantı kalır).', 'err');
+        } else {
+          toast(msg, 'err');
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') return;
-      for (const id of ['preview-modal', 'logs-modal', 'drive-modal', 'editors-modal', 'book-modal', 'password-modal']) {
+      for (const id of ['modal-version-edit', 'preview-modal', 'logs-modal', 'drive-modal', 'editors-modal', 'book-modal', 'password-modal']) {
         const m = document.getElementById(id);
         if (m && !m.hidden) { closeModal(id); return; }
       }
