@@ -323,6 +323,52 @@
     return matchQ(na, nb) || matchQ(nb, na);
   }
 
+  function guessMimeType(fileName) {
+    const ext = (String(fileName || '').toLowerCase().match(/\.([a-z0-9]{1,8})$/) || [])[1] || '';
+    const map = {
+      pdf: 'application/pdf',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      xls: 'application/vnd.ms-excel',
+      xlsm: 'application/vnd.ms-excel.sheet.macroEnabled.12',
+      csv: 'text/csv',
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      doc: 'application/msword',
+      rtf: 'application/rtf',
+      odt: 'application/vnd.oasis.opendocument.text',
+      ods: 'application/vnd.oasis.opendocument.spreadsheet',
+      pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      ppt: 'application/vnd.ms-powerpoint',
+      html: 'text/html',
+      htm: 'text/html',
+      txt: 'text/plain',
+      md: 'text/markdown',
+      json: 'application/json',
+      xml: 'application/xml',
+      png: 'image/png',
+      jpg: 'image/jpeg',
+      jpeg: 'image/jpeg',
+      webp: 'image/webp',
+      gif: 'image/gif',
+      svg: 'image/svg+xml',
+      zip: 'application/zip',
+      rar: 'application/vnd.rar',
+      '7z': 'application/x-7z-compressed'
+    };
+    return map[ext] || 'application/octet-stream';
+  }
+
+  function fileExtBadgeHtml(fileName) {
+    const ext = ((String(fileName || '').match(/\.([a-zA-Z0-9]{1,8})$/) || [])[1] || 'DOSYA').toUpperCase();
+    let bg = '#F4F4F5', fg = '#3F3F46';
+    if (ext === 'PDF') { bg = '#FEE2E2'; fg = '#991B1B'; }
+    else if (['XLSX', 'XLS', 'XLSM', 'CSV', 'ODS'].includes(ext)) { bg = '#DCFCE7'; fg = '#166534'; }
+    else if (['DOCX', 'DOC', 'RTF', 'ODT'].includes(ext)) { bg = '#DBEAFE'; fg = '#1E40AF'; }
+    else if (['HTML', 'HTM'].includes(ext)) { bg = '#F3E8FF'; fg = '#6B21A8'; }
+    else if (['PNG', 'JPG', 'JPEG', 'WEBP', 'SVG'].includes(ext)) { bg = '#FEF3C7'; fg = '#92400E'; }
+    else if (['ZIP', 'RAR', '7Z'].includes(ext)) { bg = '#E0E7FF'; fg = '#3730A3'; }
+    return `<span class="code-chip" style="font-size:10px;padding:1px 6px;background:${bg};color:${fg};border-color:${fg}33;">${esc(ext)}</span>`;
+  }
+
   function applyBootstrap(res) {
     state.mode = res.mode || state.mode;
     let cachedUser = null;
@@ -613,6 +659,7 @@
         <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">
           <a class="btn btn-sm ${btnClass}" href="${esc(top.downloadUrl)}" target="_blank" rel="noopener" download="${esc(top.fileName)}" data-dl-log-kod="${esc(bookKod)}" data-dl-log-file="${esc(top.fileName)}">↓ ${top.pageCount ? top.pageCount + ' s. · ' : ''}${formatBytes(top.fileSize)}</a>
           <button type="button" class="btn btn-sm" data-preview-url="${esc(top.previewUrl)}" data-preview-dl="${esc(top.downloadUrl)}" data-preview-name="${esc(top.fileName)}" data-preview-kod="${esc(bookKod)}">Bak</button>
+          ${fileExtBadgeHtml(top.fileName)}
         </div>
         <div class="table-pdf-fname" title="${esc(top.fileName)}">${esc(top.fileName)}</div>
         ${older.length ? `
@@ -623,7 +670,7 @@
                 const verNo = total - idx - 1;
                 return `
                   <div class="table-old-ver-item">
-                    <div class="table-old-ver-meta" title="${esc(ov.fileName)}"><strong>#${verNo}</strong> ${esc(ov.fileName)}</div>
+                    <div class="table-old-ver-meta" title="${esc(ov.fileName)}"><strong>#${verNo}</strong> ${fileExtBadgeHtml(ov.fileName)} ${esc(ov.fileName)}</div>
                     <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center;">
                       <a class="btn btn-sm btn-blue" style="padding:2px 7px;font-size:11px;" href="${esc(ov.downloadUrl)}" target="_blank" rel="noopener" download="${esc(ov.fileName)}" data-dl-log-kod="${esc(bookKod)}" data-dl-log-file="${esc(ov.fileName)}">↓ ${formatBytes(ov.fileSize)}</a>
                       <button type="button" class="btn btn-sm" style="padding:2px 7px;font-size:11px;" data-preview-url="${esc(ov.previewUrl)}" data-preview-dl="${esc(ov.downloadUrl)}" data-preview-name="${esc(ov.fileName)}" data-preview-kod="${esc(bookKod)}">Bak</button>
@@ -649,8 +696,8 @@
               ${isMfb ? '<th>Kod</th>' : ''}
               <th>Kitap</th>
               <th>Aşama / Sıra</th>
-              <th>MFB → Yayın (Güncel &amp; Eski PDF)</th>
-              <th>Yayın → MFB (Tashih &amp; Eski PDF)</th>
+              <th>MFB → Yayın (Güncel &amp; Eski)</th>
+              <th>Yayın → MFB (Tashih · Tüm Dosyalar)</th>
               <th>İşlem</th>
             </tr>
           </thead>
@@ -680,8 +727,8 @@
                   <td>${renderTablePdfCell(inVers, b.latestIn, b.kod, 'btn-purple')}</td>
                   <td>
                     <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
-                      <button type="button" class="btn btn-sm btn-yellow" data-open-book="${esc(b.id)}">PDF Yükle / Sürümler (${b.versionCount || 0})</button>
-                      ${(b.versionCount || 0) > 1 ? `<span class="book-sub" style="font-size:11px;cursor:pointer;text-decoration:underline;" data-open-book="${esc(b.id)}">📂 Tüm sürümler (${b.versionCount} PDF)</span>` : ''}
+                      <button type="button" class="btn btn-sm btn-yellow" data-open-book="${esc(b.id)}">Dosya Yükle / Sürümler (${b.versionCount || 0})</button>
+                      ${(b.versionCount || 0) > 1 ? `<span class="book-sub" style="font-size:11px;cursor:pointer;text-decoration:underline;" data-open-book="${esc(b.id)}">📂 Tüm sürümler (${b.versionCount} dosya)</span>` : ''}
                     </div>
                   </td>
                 </tr>
@@ -873,6 +920,7 @@
             <div class="version-main">
               <div class="version-title-line">
                 <span class="code-chip num" style="background:#FEF3C7;">Sürüm #${verNo}</span>
+                ${fileExtBadgeHtml(v.fileName)}
                 <span class="dir-badge ${isOut ? 'dir-out' : 'dir-in'}" style="font-size:10.5px;padding:2px 8px;">
                   ${isOut ? 'MFB → Yayın' : 'Yayın → MFB'}
                 </span>
@@ -948,8 +996,8 @@
     state.selectedFile = null;
     state.uploadAbort = null;
     $('#upload-file-input').value = '';
-    $('#dropzone-title').textContent = 'PDF dosyasını buraya sürükleyin ya da tıklayıp seçin';
-    $('#dropzone-sub').textContent = 'En fazla 2 GB (.pdf) · İnternet kesilirse kaldığı parçadan devam eder';
+    $('#dropzone-title').textContent = 'Dosyayı buraya sürükleyin ya da tıklayıp seçin';
+    $('#dropzone-sub').textContent = 'PDF, Excel (.xlsx/.xls), Word (.docx/.doc), HTML, görsel, ZIP veya tüm dosyalar · En fazla 2 GB';
     $('#upload-note').value = '';
     $('#btn-start-upload').disabled = true;
     $('#upload-progress-box').hidden = true;
@@ -958,17 +1006,18 @@
 
   function handleFileSelected(file) {
     if (!file) return;
-    if (!file.name.toLowerCase().endsWith('.pdf') && file.type !== 'application/pdf') {
-      toast('Lütfen yalnızca PDF (.pdf) dosyası seçin.', 'err');
+    if (file.size === 0) {
+      toast('Boş dosya (0 bayt) yüklenemez.', 'err');
       return;
     }
     if (file.size > MAX_BYTES) {
       toast(`Dosya çok büyük (${formatBytes(file.size)}). Üst sınır 2 GB’dır.`, 'err');
       return;
     }
+    const ext = ((String(file.name || '').match(/\.([a-zA-Z0-9]{1,8})$/) || [])[1] || 'DOSYA').toUpperCase();
     state.selectedFile = file;
-    $('#dropzone-title').textContent = `Seçilen PDF: ${file.name}`;
-    $('#dropzone-sub').textContent = `Boyut: ${formatBytes(file.size)} · Yüklemeye hazır`;
+    $('#dropzone-title').textContent = `Seçilen Dosya: ${file.name}`;
+    $('#dropzone-sub').textContent = `Biçim: ${ext} · Boyut: ${formatBytes(file.size)} · Yüklemeye hazır`;
     $('#btn-start-upload').disabled = false;
   }
 
@@ -1008,7 +1057,7 @@
         action: 'initUpload',
         bookId, direction, pdfType, stage, note,
         fileName: file.name, fileSize: file.size,
-        mimeType: file.type || 'application/pdf',
+        mimeType: file.type || guessMimeType(file.name),
         origin: window.location.origin
       });
 
@@ -1063,7 +1112,7 @@
 
       state.uploadAbort = null;
       resetUploadForm();
-      toast('PDF yüklendi, aşama güncellendi ve loga işlendi!', 'ok');
+      toast('Dosya yüklendi, aşama güncellendi ve loga işlendi!', 'ok');
 
       const [detailRes, bootRes] = await Promise.all([
         apiCall({ action: 'getBook', bookId }),
@@ -1078,7 +1127,7 @@
       state.uploadAbort = null;
       btn.disabled = !state.selectedFile;
       progBox.hidden = true;
-      toast(err.message || 'PDF yüklenirken hata oluştu.', 'err');
+      toast(err.message || 'Dosya yüklenirken hata oluştu.', 'err');
     }
   }
 

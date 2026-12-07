@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="kitap-takip.css?v=20261207-6">
+  <link rel="stylesheet" href="kitap-takip.css?v=20261207-7">
 </head>
 <body>
   <!-- Üst Menü (Ders Kutusu Bağlantı Köprüsü) -->
@@ -316,18 +316,18 @@
           </div>
         </section>
 
-        <!-- 2 GB PDF Yükleme Kutusu -->
+        <!-- 2 GB Çok Biçimli Dosya Yükleme Kutusu (PDF, Excel, Word, HTML ve tüm dosyalar) -->
         <section class="kart-kutu">
           <div class="kart-kutu-baslik">
-            <span>Yeni PDF Yükle (Tek Dosya 2 GB’a Kadar)</span>
+            <span>Yeni Dosya Yükle (PDF, Excel, Word, HTML… · 2 GB’a Kadar)</span>
             <span class="code-chip">16 MB Parçalı Güvenli Aktarım</span>
           </div>
 
-          <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="PDF dosyası seçin veya sürükleyip bırakın">
+          <div id="upload-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Dosya seçin veya sürükleyip bırakın">
             <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#18181B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-            <div id="dropzone-title" class="dropzone-title">PDF dosyasını buraya sürükleyin ya da tıklayıp seçin</div>
-            <p id="dropzone-sub" class="dropzone-sub">En fazla 2 GB (.pdf) · İnternet kesilirse kaldığı parçadan devam eder</p>
-            <input id="upload-file-input" type="file" accept=".pdf,application/pdf" hidden>
+            <div id="dropzone-title" class="dropzone-title">Dosyayı buraya sürükleyin ya da tıklayıp seçin</div>
+            <p id="dropzone-sub" class="dropzone-sub">PDF, Excel (.xlsx/.xls), Word (.docx/.doc), HTML, görsel, ZIP veya tüm dosyalar · En fazla 2 GB</p>
+            <input id="upload-file-input" type="file" hidden>
           </div>
 
           <div class="upload-form-grid">
@@ -339,14 +339,14 @@
               </select>
             </div>
             <div class="form-group" style="margin:0;">
-              <label for="upload-type">PDF Türü</label>
+              <label for="upload-type">Dosya Türü</label>
               <select id="upload-type" class="select">
                 <option value="OGRENCI">Öğrenci Baskısı</option>
                 <option value="OGRETMEN">Öğretmen / Cevaplı</option>
-                <option value="TASHIH_NOTLU">Çapraz Tashih (Notlu PDF)</option>
+                <option value="TASHIH_NOTLU">Çapraz Tashih (PDF / Excel / Word / HTML)</option>
                 <option value="AI_TASHIH">AI Tashih Raporu</option>
                 <option value="BASKI_ONAY">BASKI ONAY PDF</option>
-                <option value="DIGER">Diğer</option>
+                <option value="DIGER">Diğer Dosya</option>
               </select>
             </div>
             <div class="form-group" style="margin:0;">
@@ -375,12 +375,12 @@
               </label>
               <label id="upload-replace-wrap" class="check-row">
                 <input id="upload-replace-prev" type="checkbox" checked>
-                <span>Yeni yüklenen PDF’i en güncel olarak öne çıkar (eski PDF’ler silinmez, aşağıda indirilebilir kalır)</span>
+                <span>Yeni yüklenen dosyayı en güncel olarak öne çıkar (eski dosyalar silinmez, aşağıda indirilebilir kalır)</span>
               </label>
             </div>
 
             <button id="btn-start-upload" type="button" class="btn btn-orange" disabled>
-              PDF’i Yükle ve Kaydet ↑
+              Dosyayı Yükle ve Kaydet ↑
             </button>
           </div>
 
@@ -404,7 +404,7 @@
         <!-- Tüm PDF Sürüm Geçmişi -->
         <section class="kart-kutu">
           <div class="kart-kutu-baslik">
-            <span>Tüm PDF Sürümleri (Güncel + Eski Sürümler · Hepsi İndirilebilir)</span>
+            <span>Tüm Dosya / PDF Sürümleri (Güncel + Eski · Hepsi İndirilebilir)</span>
             <span id="drawer-ver-count" class="code-chip num">0 dosya</span>
           </div>
           <div id="drawer-versions" class="version-list"></div>
@@ -727,16 +727,16 @@
   <div id="modal-version-edit" class="modal-backdrop" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-version-edit-title" style="max-width:560px;">
       <div class="modal-head">
-        <h3 id="modal-version-edit-title">PDF Sürümünü Düzenle / Ad Değiştir</h3>
+        <h3 id="modal-version-edit-title">Dosya Sürümünü Düzenle / Ad Değiştir</h3>
         <button type="button" class="btn btn-sm btn-icon" data-close-modal="modal-version-edit" aria-label="Kapat">✕</button>
       </div>
       <form id="version-edit-form">
         <div class="modal-body">
           <input id="vf-id" type="hidden">
           <div class="form-group">
-            <label for="vf-filename">PDF Dosya Adı (.pdf) *</label>
-            <input id="vf-filename" class="input" type="text" required placeholder="örn. 0DAN4-OGRETMEN-SON.pdf">
-            <p class="book-sub" style="margin:4px 0 0;">Dosya adı Google Drive üzerinde de güncellenir.</p>
+            <label for="vf-filename">Dosya Adı (PDF, Excel, Word, HTML…) *</label>
+            <input id="vf-filename" class="input" type="text" required placeholder="örn. 0DAN4-TASHIH.xlsx veya 0DAN4-SON.pdf">
+            <p class="book-sub" style="margin:4px 0 0;">Dosya adı Google Drive üzerinde de güncellenir; uzantıyı yazmazsanız mevcut uzantı korunur.</p>
           </div>
           <div class="form-grid-2">
             <div class="form-group">
@@ -747,14 +747,14 @@
               </select>
             </div>
             <div class="form-group">
-              <label for="vf-type">PDF Türü</label>
+              <label for="vf-type">Dosya Türü</label>
               <select id="vf-type" class="select">
                 <option value="OGRENCI">Öğrenci Baskısı</option>
                 <option value="OGRETMEN">Öğretmen / Cevaplı</option>
-                <option value="TASHIH_NOTLU">Çapraz Tashih (Notlu PDF)</option>
+                <option value="TASHIH_NOTLU">Çapraz Tashih (PDF / Excel / Word / HTML)</option>
                 <option value="AI_TASHIH">AI Tashih Raporu</option>
                 <option value="BASKI_ONAY">BASKI ONAY PDF</option>
-                <option value="DIGER">Diğer</option>
+                <option value="DIGER">Diğer Dosya</option>
               </select>
             </div>
           </div>
@@ -785,7 +785,7 @@
   <!-- Bildirim Kutuları -->
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
-  <script src="kitap-takip-ayar.js?v=20261207-6"></script>
-  <script src="kitap-takip.js?v=20261207-6"></script>
+  <script src="kitap-takip-ayar.js?v=20261207-7"></script>
+  <script src="kitap-takip.js?v=20261207-7"></script>
 </body>
 </html>
