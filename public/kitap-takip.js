@@ -454,14 +454,15 @@
   }
 
   function renderCards(container, list) {
-    container.innerHTML = `<div class="books-grid">` + list.map(b => {
+    container.innerHTML = `<div class="books-grid">` + list.map((b, idx) => {
       const st = STAGE_MAP[b.asama] || STAGES[0];
       const stLabel = stageDisplayLabel(b.asama, b.tur_no);
       const turn = turnBannerInfo(b.asama, b.tur_no);
       const pages = (b.latestOut && b.latestOut.pageCount) || b.sayfa_ogrenci || 0;
       const latestSize = b.latestOut ? formatBytes(b.latestOut.fileSize) : '';
-      const coverHtml = b.coverThumbUrl
-        ? `<img src="${esc(b.coverThumbUrl)}" alt="${esc(b.ad)} kapak önizlemesi" loading="lazy">`
+      const coverUrl = b.coverThumbUrl || (b.latestOut && b.latestOut.thumbUrl) || (b.latestIn && b.latestIn.thumbUrl) || '';
+      const coverHtml = coverUrl
+        ? `<img src="${esc(coverUrl)}" referrerpolicy="no-referrer" alt="${esc(b.ad)} kapak önizlemesi" loading="${idx < 6 ? 'eager' : 'lazy'}">`
         : `<div class="book-cover-fallback ${pubClass(b.yayinevi)}">
              <span style="font-size:32px;font-weight:700;">${esc(b.kod)}</span>
              <span style="font-size:13px;opacity:0.9;">${esc(b.yayinevi)} · ${esc(b.sinif || '')}. Sınıf</span>
