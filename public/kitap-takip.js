@@ -1009,13 +1009,13 @@
     // Çift yönlü en son PDF kutuları
     const latestOut = versions.find(v => v.direction === 'BENDEN_YAYINA');
     const latestIn = versions.find(v => v.direction === 'YAYINDAN_BANA');
-    $('#drawer-latest-out').innerHTML = renderLatestBoxContent(latestOut, book.kod, 'Benden Yayına henüz PDF yüklenmedi.');
-    $('#drawer-latest-in').innerHTML = renderLatestBoxContent(latestIn, book.kod, 'Yayından Bana henüz tashih PDF’i yüklenmedi.');
+    $('#drawer-latest-out').innerHTML = renderLatestBoxContent(latestOut, book.kod, 'Benden Yayına henüz dosya yüklenmedi.');
+    $('#drawer-latest-in').innerHTML = renderLatestBoxContent(latestIn, book.kod, 'Yayından Bana henüz tashih dosyası yüklenmedi.');
 
     // Tüm sürüm geçmişi
     $('#drawer-ver-count').textContent = `${versions.length} dosya`;
     if (versions.length === 0) {
-      $('#drawer-versions').innerHTML = '<p class="book-sub" style="margin:6px 0;">Henüz PDF yüklenmemiş. Yukarıdaki alandan 2 GB’a kadar PDF yükleyebilirsiniz.</p>';
+      $('#drawer-versions').innerHTML = '<p class="book-sub" style="margin:6px 0;">Henüz dosya yüklenmemiş. Yukarıdaki alandan 2 GB’a kadar PDF, Excel, Word, HTML veya diğer dosyaları yükleyebilirsiniz.</p>';
     } else {
       const totalVers = versions.length;
       $('#drawer-versions').innerHTML = versions.map((v, idx) => {
@@ -1086,7 +1086,7 @@
     const pgTxt = v.pageCount ? `${v.pageCount} sayfa · ` : '';
     return `
       <div style="display:flex;align-items:center;gap:6px;">
-        <span class="pdf-red-tag">PDF</span>
+        ${fileExtBadgeHtml(v.fileName)}
         <div style="font-weight:800;font-size:13.5px;word-break:break-word;">${esc(v.fileName)}</div>
       </div>
       <div class="version-meta num">${pgTxt}${formatBytes(v.fileSize)} · ${esc(PDF_TYPE_LABELS[v.pdfType] || v.pdfType)} · ${formatDate(v.createdAt)}</div>
