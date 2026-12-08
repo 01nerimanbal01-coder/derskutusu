@@ -40,6 +40,7 @@
     pubFilter: 'ALL',
     gradeFilter: 'ALL',
     dirFilter: 'ALL',
+    procFilter: 'ALL',
     searchQuery: '',
     viewMode: 'cards',
     activeBookId: null,
@@ -269,6 +270,15 @@
     $('#btn-new-book').hidden = !isAdmin;          // MFB + Buğra Küçük yeni kitap ekleyebilir
     $('#btn-editors-modal').hidden = !isAdmin;
     $('#btn-sync-sonpdf').hidden = !(isAdmin && state.mode === 'local');
+    const procFilterEl = $('#filter-processing');
+    if (procFilterEl) {
+      procFilterEl.hidden = !isMfb;
+      procFilterEl.style.display = isMfb ? '' : 'none';
+      if (!isMfb) {
+        state.procFilter = 'ALL';
+        procFilterEl.value = 'ALL';
+      }
+    }
     $('#search-input').placeholder = isMfb
       ? 'Kitap adı, kod (BD8MAT, SB8, YAZ2D…), ders veya not ara…'
       : 'Kitap adı, sınıf, ders veya not ara…';
@@ -428,6 +438,23 @@
     gradeSel.innerHTML = '<option value="ALL">Tüm Sınıflar</option>' +
       grades.map(g => `<option value="${esc(g)}">${esc(g)}. Sınıf</option>`).join('');
     gradeSel.value = grades.includes(prevGrade) ? prevGrade : 'ALL';
+
+    const procSel = $('#filter-processing');
+    const isMfb = Boolean(state.user && state.user.isSuperAdmin);
+    if (procSel && isMfb) {
+      const prevProc = state.procFilter || 'ALL';
+      const activeCnt = state.books.filter(b => Boolean(b.islemeAlindi)).length;
+      const inactiveCnt = state.books.length - activeCnt;
+      const agCnt = state.books.filter(b => Boolean(b.islemeAlindi) && String(b.islemeKaynak || '').toLowerCase().includes('antigravity')).length;
+      const clCnt = state.books.filter(b => Boolean(b.islemeAlindi) && String(b.islemeKaynak || '').toLowerCase().includes('claude')).length;
+      procSel.innerHTML =
+        `<option value="ALL">Tüm İşlem Durumları (${state.books.length})</option>` +
+        `<option value="ACTIVE">⚙ İşleme Alınanlar (${activeCnt})</option>` +
+        `<option value="INACTIVE">○ İşleme Alınmayanlar (${inactiveCnt})</option>` +
+        `<option value="ANTIGRAVITY">Antigravity’de İşlenenler (${agCnt})</option>` +
+        `<option value="CLAUDE">Claude’da İşlenenler (${clCnt})</option>`;
+      procSel.value = ['ALL', 'ACTIVE', 'INACTIVE', 'ANTIGRAVITY', 'CLAUDE'].includes(prevProc) ? prevProc : 'ALL';
+    }
   }
 
   function getFilteredBooks() {
@@ -439,8 +466,18 @@
       if (state.dirFilter === 'HAS_OUT' && !b.latestOut) return false;
       if (state.dirFilter === 'HAS_IN' && !b.latestIn) return false;
       if (state.dirFilter === 'NO_PDF' && b.versionCount > 0) return false;
+      const isMfb = Boolean(state.user && state.user.isSuperAdmin);
+      if (isMfb && state.procFilter !== 'ALL') {
+        const isProc = Boolean(b.islemeAlindi);
+        const srcLow = String(b.islemeKaynak || '').toLowerCase();
+        if (state.procFilter === 'ACTIVE' && !isProc) return false;
+        if (state.procFilter === 'INACTIVE' && isProc) return false;
+        if (state.procFilter === 'ANTIGRAVITY' && !(isProc && srcLow.includes('antigravity'))) return false;
+        if (state.procFilter === 'CLAUDE' && !(isProc && srcLow.includes('claude'))) return false;
+      }
       if (q) {
-        const hay = `${b.kod} ${b.ad} ${b.yayinevi} ${b.sinif} ${b.ders} ${b.seri} ${b.durum_notu}`.toLocaleLowerCase('tr');
+        const extraMfb = isMfb ? ` ${b.islemeAlindi ? 'işleme alındı' : ''} ${b.islemeKaynak || ''} ${b.islemeNot || ''}` : '';
+        const hay = `${b.kod} ${b.ad} ${b.yayinevi} ${b.sinif} ${b.ders} ${b.seri} ${b.durum_notu}${extraMfb}`.toLocaleLowerCase('tr');
         if (!hay.includes(q)) return false;
       }
       return true;
@@ -504,6 +541,8 @@
     $('#filter-publisher').value = 'ALL';
     $('#filter-grade').value = 'ALL';
     $('#filter-direction').value = 'ALL';
+    state.procFilter = 'ALL';
+    if ($('#filter-processing')) $('#filter-processing').value = 'ALL';
     renderStageStrip();
     renderBooks();
   }
@@ -555,6 +594,72 @@
     `;
   }
 
+  function procSourceClass(source) {
+    const s = String(source || '').toLowerCase();
+    if (s.includes('claude') && s.includes('antigravity')) return 'src-both';
+    if (s.includes('antigravity')) return 'src-ag';
+    if (s.includes('claude')) return 'src-claude';
+    return '';
+  }
+
+  function renderMfbProcControl(b, compact = false) {
+    if (!state.user || !state.user.isSuperAdmin) return '';
+    const active = Boolean(b.islemeAlindi);
+    const src = String(b.islemeKaynak || '').trim() || 'Manuel';
+    const note = String(b.islemeNot || '').trim();
+    const cls = procSourceClass(src);
+    if (compact) {
+      if (!active) return '';
+      return `<div style="margin-top:5px;"><span class="mfb-proc-pill ${cls}" style="font-size:10.5px;padding:2px 8px;" title="${esc(note || 'İşleme alındı')}">⚙ İşleme Alındı · ${esc(src)}</span></div>`;
+    }
+    if (active) {
+      return `
+        <div class="mfb-proc-cell">
+          <button type="button" class="mfb-proc-toggle is-active ${cls}" data-toggle-proc="${esc(b.id)}"
+            title="${esc((note ? note + ' — ' : '') + 'İşleme alındı işaretini kaldırmak için tıklayın')}">
+            <span>⚙ İşleme Alındı</span>
+            <span class="mfb-proc-src-tag">${esc(src)}</span>
+          </button>
+          ${note ? `<div class="mfb-proc-note-mini" title="${esc(note)}">${esc(note)}</div>` : ''}
+        </div>
+      `;
+    }
+    return `
+      <div class="mfb-proc-cell">
+        <button type="button" class="mfb-proc-toggle is-idle" data-toggle-proc="${esc(b.id)}"
+          title="Tek tıkla İşleme Alındı olarak işaretle (yalnız siz görürsünüz)">+ İşleme Al</button>
+      </div>
+    `;
+  }
+
+  async function saveMfbProcessing(bookId, active, source, note) {
+    if (!state.user || !state.user.isSuperAdmin) return;
+    const res = await apiCall({
+      action: 'setProcessing',
+      bookId,
+      active: Boolean(active),
+      source: active ? (source || 'Manuel') : '',
+      note: active ? (note || '') : ''
+    });
+    const target = state.books.find(x => x.id === bookId);
+    if (target) {
+      target.islemeAlindi = Boolean(res.islemeAlindi);
+      target.islemeKaynak = res.islemeKaynak || '';
+      target.islemeNot = res.islemeNot || '';
+      target.islemeTarih = res.islemeTarih || '';
+    }
+    if (state.activeDetail && state.activeDetail.book && state.activeDetail.book.id === bookId) {
+      state.activeDetail.book.islemeAlindi = Boolean(res.islemeAlindi);
+      state.activeDetail.book.islemeKaynak = res.islemeKaynak || '';
+      state.activeDetail.book.islemeNot = res.islemeNot || '';
+      state.activeDetail.book.islemeTarih = res.islemeTarih || '';
+      renderDrawerDetail();
+    }
+    populateFilters();
+    renderBooks();
+    toast(res.islemeAlindi ? `⚙ İşleme Alındı (${res.islemeKaynak || 'Manuel'})` : 'İşleme Alındı işareti kaldırıldı.', 'ok');
+  }
+
   function renderCards(container, list) {
     container.innerHTML = `<div class="books-grid">` + list.map((b, idx) => {
       const st = STAGE_MAP[b.asama] || STAGES[0];
@@ -593,7 +698,10 @@
 
             ${renderMiniSteps(b.asama)}
 
-            <div class="turn-chip ${turn.cls}">${esc(turn.text)}</div>
+            <div class="mfb-proc-card-row">
+              <div class="turn-chip ${turn.cls}">${esc(turn.text)}</div>
+              ${renderMfbProcControl(b, false)}
+            </div>
 
             <div class="dual-pdf-strip">
               ${renderMiniSlot(b.latestOut, 'BENDEN_YAYINA', b.kod)}
@@ -636,6 +744,7 @@
                   <span>${b.tur_no > 1 && (b.asama === 'CAPRAZ_TASHIH' || b.asama === 'DUZELTME_TURU') ? `Tur ${b.tur_no}` : `${esc(b.yayinevi)} · ${esc(b.sinif || '')}.S`}</span>
                 </div>
                 <h4>${esc(b.ad)}</h4>
+                ${renderMfbProcControl(b, true)}
                 <div class="kanban-item-meta num" style="margin-top:6px;">
                   <span>${b.latestOut ? `${b.latestOut.pageCount || b.sayfa_ogrenci} s. · ${formatBytes(b.latestOut.fileSize)}` : '—'}</span>
                   <span>${b.versionCount} PDF</span>
@@ -696,6 +805,7 @@
               ${isMfb ? '<th>Kod</th>' : ''}
               <th>Kitap</th>
               <th>Aşama / Sıra</th>
+              ${isMfb ? '<th>MFB İşlem</th>' : ''}
               <th>MFB → Yayın (Güncel &amp; Eski)</th>
               <th>Yayın → MFB (Tashih · Tüm Dosyalar)</th>
               <th>İşlem</th>
@@ -723,6 +833,7 @@
                     <span class="stage-pill pill-${esc(b.asama)}">${st.icon} ${esc(stLabel)}</span>
                     <div class="book-sub" style="margin-top:3px;">${esc(turn.text)}</div>
                   </td>
+                  ${isMfb ? `<td>${renderMfbProcControl(b, false)}</td>` : ''}
                   <td>${renderTablePdfCell(outVers, b.latestOut, b.kod, 'btn-orange')}</td>
                   <td>${renderTablePdfCell(inVers, b.latestIn, b.kod, 'btn-purple')}</td>
                   <td>
@@ -960,6 +1071,31 @@
     }
 
     $('#btn-edit-book').hidden = !isAdmin;
+
+    const procPill = $('#drawer-book-proc-pill');
+    if (procPill) {
+      if (isMfb && book.islemeAlindi) {
+        const src = String(book.islemeKaynak || '').trim() || 'Manuel';
+        procPill.className = `mfb-proc-pill ${procSourceClass(src)}`;
+        procPill.textContent = `⚙ İşleme Alındı · ${src}`;
+        procPill.hidden = false;
+      } else {
+        procPill.hidden = true;
+      }
+    }
+    const procBox = $('#drawer-mfb-proc-box');
+    if (procBox) {
+      procBox.hidden = !isMfb;
+      procBox.style.display = isMfb ? '' : 'none';
+      if (isMfb) {
+        $('#mfb-proc-active').checked = Boolean(book.islemeAlindi);
+        const srcSel = $('#mfb-proc-source');
+        const curSrc = String(book.islemeKaynak || '').trim() || 'Claude';
+        const allowed = ['Claude', 'Antigravity', 'Claude + Antigravity', 'Manuel'];
+        srcSel.value = allowed.includes(curSrc) ? curSrc : 'Manuel';
+        $('#mfb-proc-note').value = String(book.islemeNot || '');
+      }
+    }
 
     // 6 adımlı aşama çubuğu (Adminler tıklayıp değiştirebilir; editörlerde otomatik ilerler)
     const stHead = $('#drawer-stage-heading');
@@ -1568,6 +1704,33 @@
     $('#filter-publisher').addEventListener('change', (e) => { state.pubFilter = e.target.value; renderBooks(); });
     $('#filter-grade').addEventListener('change', (e) => { state.gradeFilter = e.target.value; renderBooks(); });
     $('#filter-direction').addEventListener('change', (e) => { state.dirFilter = e.target.value; renderBooks(); });
+    const procFilterEl = $('#filter-processing');
+    if (procFilterEl) {
+      procFilterEl.addEventListener('change', (e) => {
+        if (!state.user || !state.user.isSuperAdmin) return;
+        state.procFilter = e.target.value;
+        renderBooks();
+      });
+    }
+    const saveProcBtn = $('#btn-save-mfb-proc');
+    if (saveProcBtn) {
+      saveProcBtn.addEventListener('click', async () => {
+        if (!state.activeBookId || !state.user || !state.user.isSuperAdmin) return;
+        saveProcBtn.disabled = true;
+        try {
+          await saveMfbProcessing(
+            state.activeBookId,
+            $('#mfb-proc-active').checked,
+            $('#mfb-proc-source').value,
+            $('#mfb-proc-note').value.trim()
+          );
+        } catch (err) {
+          toast(err.message, 'err');
+        } finally {
+          saveProcBtn.disabled = false;
+        }
+      });
+    }
 
     $$('.view-tab').forEach(tab => {
       tab.addEventListener('click', () => {
@@ -1648,6 +1811,25 @@
       if (prevBtn) {
         e.stopPropagation();
         openPreviewModal(prevBtn.dataset.previewUrl, prevBtn.dataset.previewDl, prevBtn.dataset.previewName, prevBtn.dataset.previewKod);
+        return;
+      }
+
+      const procToggle = e.target.closest('[data-toggle-proc]');
+      if (procToggle) {
+        e.stopPropagation();
+        if (!state.user || !state.user.isSuperAdmin) return;
+        const bid = procToggle.dataset.toggleProc;
+        const cur = state.books.find(x => x.id === bid);
+        if (!cur) return;
+        procToggle.disabled = true;
+        try {
+          const nextActive = !Boolean(cur.islemeAlindi);
+          await saveMfbProcessing(bid, nextActive, nextActive ? (cur.islemeKaynak || 'Manuel') : '', nextActive ? (cur.islemeNot || '') : '');
+        } catch (err) {
+          toast(err.message, 'err');
+        } finally {
+          procToggle.disabled = false;
+        }
         return;
       }
 

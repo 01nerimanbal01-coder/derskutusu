@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=JetBrains+Mono:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="kitap-takip.css?v=20261207-10">
+  <link rel="stylesheet" href="kitap-takip.css?v=20261209-1">
 </head>
 <body>
   <!-- Üst Menü (Ders Kutusu Bağlantı Köprüsü) -->
@@ -236,6 +236,15 @@
           <option value="HAS_IN">Yayın → MFB Dönüşü Olan</option>
           <option value="NO_PDF">Henüz PDF Yüklenmemiş</option>
         </select>
+
+        <!-- Yalnız MFB (Süper Admin) görür: İşleme Alındı filtresi -->
+        <select id="filter-processing" class="select filter-select mfb-proc-filter" aria-label="İşleme alındı filtresi" hidden style="display:none;">
+          <option value="ALL">Tüm İşlem Durumları</option>
+          <option value="ACTIVE">⚙ İşleme Alınanlar</option>
+          <option value="INACTIVE">○ İşleme Alınmayanlar</option>
+          <option value="ANTIGRAVITY">Antigravity’de İşlenenler</option>
+          <option value="CLAUDE">Claude’da İşlenenler</option>
+        </select>
       </div>
 
       <div class="toolbar-right">
@@ -272,6 +281,7 @@
             <span id="drawer-book-code" class="code-chip" hidden></span>
             <span id="drawer-book-pub" class="code-chip">TNGC</span>
             <span id="drawer-book-stage-pill" class="stage-pill pill-ILK_YAZIM">İlk Yazım</span>
+            <span id="drawer-book-proc-pill" class="mfb-proc-pill" hidden>⚙ İşleme Alındı</span>
           </div>
           <h2 id="drawer-book-title">Kitap Adı</h2>
           <p id="drawer-book-sub" class="book-sub" style="margin:0;"></p>
@@ -290,6 +300,30 @@
             <span id="drawer-round-badge" class="code-chip" hidden>Tur 1</span>
           </div>
           <div id="drawer-pipeline" class="pipeline-interactive"></div>
+        </section>
+
+        <!-- Yalnız MFB (Süper Admin) Özel İç İşlem Durumu — Buğra ve Editörler ASLA görmez -->
+        <section id="drawer-mfb-proc-box" class="kart-kutu mfb-proc-box" hidden style="display:none;">
+          <div class="kart-kutu-baslik">
+            <span>⚙ İşleme Alındı Durumu</span>
+            <span class="code-chip" style="background:#EEF2FF;color:#3730A3;border-color:#6366F1;">Yalnız Siz Görürsünüz</span>
+          </div>
+          <div class="mfb-proc-form">
+            <label class="mfb-proc-switch">
+              <input id="mfb-proc-active" type="checkbox">
+              <span>Bu kitap işleme alındı</span>
+            </label>
+            <div class="mfb-proc-row">
+              <select id="mfb-proc-source" class="select" aria-label="İşlem kaynağı">
+                <option value="Claude">Claude</option>
+                <option value="Antigravity">Antigravity</option>
+                <option value="Claude + Antigravity">Claude + Antigravity</option>
+                <option value="Manuel">Manuel / MFB</option>
+              </select>
+              <input id="mfb-proc-note" class="input" type="text" placeholder="Kısa iç not (örn. EDITOR Sıra #1, 6 paralel ekip…)">
+              <button id="btn-save-mfb-proc" type="button" class="btn btn-sm btn-green">Kaydet</button>
+            </div>
+          </div>
         </section>
 
         <!-- Yayın Karar Kutusu: Baskı Onayı Ver veya Yeni Çapraz Turu (Çapraz 2, 3...) Aç -->
@@ -793,7 +827,7 @@
   <!-- Bildirim Kutuları -->
   <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
 
-  <script src="kitap-takip-ayar.js?v=20261207-10"></script>
-  <script src="kitap-takip.js?v=20261207-10"></script>
+  <script src="kitap-takip-ayar.js?v=20261209-1"></script>
+  <script src="kitap-takip.js?v=20261209-1"></script>
 </body>
 </html>
