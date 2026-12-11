@@ -768,30 +768,6 @@ window.dkTamamlanan = dkTamamlanan;
     const hepsi = cozulen >= etkBloklar.length;
     etkRozet.classList.toggle('tamam', hepsi);
     etkRozet.textContent = hepsi ? `🎯 Etkinlikler tamam (${cozulen}/${etkBloklar.length})` : `🎯 Etkinlikler: ${cozulen} / ${etkBloklar.length}`;
-    if (hepsi && !$('.dk-ig-etk-kutlama', ozetGovde)) {
-      const sonEtk = etkBloklar[etkBloklar.length - 1];
-      const kutlama = el('div', { sinif: 'dk-ig-sayfa-banner dk-ig-etk-kutlama' },
-        el('div', { sinif: 'dk-ig-banner-sol' },
-          el('div', { sinif: 'dk-ig-kamera-ikon' }, simge('instagram')),
-          el('div', { sinif: 'dk-ig-banner-metin' },
-            el('div', { sinif: 'dk-ig-banner-ust' },
-              el('strong', {}, '🎉 Tebrikler! Tüm Etkinlikleri Tamamladın'),
-              el('span', { sinif: 'dk-ig-banner-rozet' }, '@derskutusuinfo Günlük Soru Kuşağı')),
-            el('p', {}, 'Her gün hikâyelerimizde paylaştığımız yeni nesil 1 Soru – 1 Çözüm serisini kaçırmamak için @derskutusuinfo Instagram hesabımızı takip et ve başarını sınıf grubunda paylaş!'))),
-        el('div', { sinif: 'dk-ig-banner-sag' },
-          el('a', {
-            sinif: 'dk-ig-takip-btn dk-ig-banner-btn',
-            href: 'https://www.instagram.com/derskutusuinfo/',
-            target: '_blank',
-            rel: 'noopener',
-          }, simge('instagram'), el('span', {}, '@derskutusuinfo Hikâyeleri Aç →')),
-          el('button', {
-            type: 'button',
-            sinif: 'dk-ig-paylas-btn',
-            onclick: (ev) => window.dkSayfaPaylas && window.dkSayfaPaylas(ev.currentTarget),
-          }, '🟢 Başarımı Paylaş')));
-      sonEtk.after(kutlama);
-    }
   };
   if (etkRozet) {
     etkDurumGuncelle();
@@ -972,25 +948,15 @@ window.dkTamamlanan = dkTamamlanan;
         el('div', { sinif: 'nh-oneri-dugmeler' },
           el('a', { sinif: 'dugme ana', href: `/ogrenci.html?sinif=${yapi.sinif}&ders=${encodeURIComponent(enCokKayip.kod)}` }, `${enCokKayip.ad} Üniteleri →`),
           el('a', { sinif: 'dugme', href: `/icerikler.html?sinif=${yapi.sinif}&ders=${encodeURIComponent(enCokKayip.kod)}&tur=${encodeURIComponent('Çalışma kâğıdı')}` }, 'Çalışma Kâğıtları'),
-          el('button', {
-            type: 'button',
-            sinif: 'dugme dk-ig-onizle-btn',
-            onclick: () => window.dkIgKartAc && window.dkIgKartAc(yapi.sinif, enCokKayip.kod, `${yapi.sinif}. Sınıf ${enCokKayip.ad} · Hızlı Tekrar`, [1, 2, 3, 4]),
           }, `📸 ${enCokKayip.ad} IG Kartları`),
           el('button', {
             type: 'button',
             sinif: 'dugme dk-ig-paylas-btn',
             onclick: (ev) => window.dkSayfaPaylas && window.dkSayfaPaylas(
               ev.currentTarget,
-              `🎯 ${yapi.ad} Deneme Sonucum: ${bicimNet(topNet)} / ${topSoru} Net (~${puan.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Puan, %${basari} Başarı) — Sen de netini hesapla ve @derskutusuinfo ders kartlarıyla çalış:`
+              `🎯 ${yapi.ad} Deneme Sonucum: ${bicimNet(topNet)} / ${topSoru} Net (~${puan.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Puan, %${basari} Başarı) — Sen de netini hesapla — Ders Kutusu:`
             ),
-          }, '🟢 Net Sonucumu Paylaş'),
-          el('a', { sinif: 'dugme dk-ig-takip-btn', href: 'https://www.instagram.com/derskutusuinfo/', target: '_blank', rel: 'noopener' }, '📸 @derskutusuinfo Günlük Soru Çöz →'))) : null);
-  };
-
-  const tabloCiz = () => {
-    const yapi = YAPILAR[durum.tur];
-    const girilen = durum.degerler[durum.tur] || (durum.degerler[durum.tur] = {});
+          }, '🟢 Net Sonucumu Paylaş');
     sekmeler.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.nhTur === durum.tur)));
 
     const satirlar = yapi.testler.map((t) => {
@@ -1045,525 +1011,40 @@ window.dkTamamlanan = dkTamamlanan;
   tabloCiz();
 })();
 
-// Instagram Görsel Ders Kartları, Öne Çıkan Hikâyeler (Stories) ve Paylaşım Araçları (@derskutusuinfo)
+// Instagram entegrasyonu ve giriş/takip kilitleri kaldırıldı; yalın paylaşım yardımcısı ve eski kalıntı temizliği
 (() => {
-  const DK_IG_AYAR = {
-    HESAP: 'derskutusuinfo',
-    PROFIL_URL: 'https://www.instagram.com/derskutusuinfo/',
-    APP_IOS_URL: 'instagram://user?username=derskutusuinfo',
-    APP_ANDROID_INTENT: 'intent://instagram.com/_u/derskutusuinfo/#Intent;package=com.instagram.android;scheme=https;end',
-  };
+  try {
+    ['harici-ig', 'dk-ig-uyelik-v1'].forEach((k) => localStorage.removeItem(k));
+    document.cookie = 'dk_ig_uye=; path=/; max-age=0; SameSite=Lax';
+  } catch {}
 
-  const mobilCihazTuru = () => {
-    const ua = navigator.userAgent || '';
-    if (/android/i.test(ua)) return 'android';
-    if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
-    return '';
+  const igTemizle = () => {
+    document.querySelectorAll('.menu-ig, .sosyal-davet, .ig-takip-mini, #ig-blok, .dk-ig-sayfa-banner, .dk-ig-indir-toast, a[href*="instagram.com"]').forEach((node) => {
+      const li = node.closest('li');
+      if (li && li.children.length === 1) li.remove();
+      else node.remove();
+    });
   };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', igTemizle);
+  else igTemizle();
 
-  // Mobilde doğrudan Instagram uygulamasını açmaya çalışır, masaüstünde yeni sekme açar
-  const igProfiliAc = (e) => {
-    const mobil = mobilCihazTuru();
-    if (mobil === 'android') {
-      if (e) e.preventDefault();
-      window.location.href = DK_IG_AYAR.APP_ANDROID_INTENT;
-      setTimeout(() => {
-        if (document.visibilityState === 'visible') {
-          window.open(DK_IG_AYAR.PROFIL_URL, '_blank', 'noopener');
-        }
-      }, 650);
-      return;
-    }
-    if (mobil === 'ios') {
-      if (e) e.preventDefault();
-      window.location.href = DK_IG_AYAR.APP_IOS_URL;
-      setTimeout(() => {
-        if (document.visibilityState === 'visible') {
-          window.open(DK_IG_AYAR.PROFIL_URL, '_blank', 'noopener');
-        }
-      }, 650);
-      return;
-    }
-  };
-
-  const yasalSayfaMi = /^\/(gizlilik|hakkimizda|iletisim|telif)\.html$/.test(location.pathname);
-
-  // Konu özeti ders kodunu /sosyal/bilgi-<sinif>-<ders>-<hafta>.png dosya adına eşler
-  const SOSYAL_DERS_ESLE = {
-    'tc-inkilap-tarihi-ve-ataturkculuk': 'inkilap-tarihi',
-    'din-kulturu-ve-ahlak-bilgisi': 'din-kulturu',
-    'turk-dili-ve-edebiyati': 'edebiyat',
-  };
-  const sosyalKartYoluBul = (sinif, ders, hafta) => {
-    const d = SOSYAL_DERS_ESLE[ders] || ders;
-    return `/sosyal/bilgi-${sinif}-${d}-${hafta}.png`;
-  };
-
-  // Arkadaşına / Sınıf WhatsApp grubuna paylaşım yardımcısı
-  const sayfayiPaylas = async (butonEl, ozelMetin = '') => {
+  window.dkSayfaPaylas = async (butonEl, ozelMetin = '') => {
     const btn = (butonEl && typeof butonEl === 'object' && 'textContent' in butonEl) ? butonEl : null;
     const ekMetin = typeof butonEl === 'string' ? butonEl : ozelMetin;
-    const baslik = document.title || 'Ders Kutusu · 5-12. Sınıf Konu Özetleri ve Yazılılar';
-    const metin = ekMetin || `📚 ${baslik} — Ücretsiz konu özetleri, yazılı soruları ve denemeler için @${DK_IG_AYAR.HESAP} Instagram sayfasını (${DK_IG_AYAR.PROFIL_URL}) ve sitemizi incele:`;
+    const baslik = document.title || 'Ders Kutusu';
+    const metin = ekMetin || `📚 ${baslik} — Ders Kutusu:`;
     const url = location.href;
     if (navigator.share) {
-      try {
-        await navigator.share({ title: baslik, text: metin, url });
-        return;
-      } catch {}
+      try { await navigator.share({ title: baslik, text: metin, url }); return; } catch {}
     }
-    const waUrl = `https://wa.me/?text=${encodeURIComponent(metin + ' ' + url)}`;
-    window.open(waUrl, '_blank', 'noopener');
+    window.open(`https://wa.me/?text=${encodeURIComponent(metin + ' ' + url)}`, '_blank', 'noopener');
     try {
       await navigator.clipboard.writeText(`${metin} ${url}`);
       if (btn) {
         const eski = btn.textContent;
-        btn.textContent = '✓ Paylaşıldı / Kopyalandı!';
-        setTimeout(() => { btn.textContent = eski; }, 2500);
+        btn.textContent = '✓ Kopyalandı';
+        setTimeout(() => { btn.textContent = eski; }, 2000);
       }
     } catch {}
   };
-
-  // Etkileşimli Instagram Hikâye (Stories) ve Bilgi Kartı Büyük Önizleme Penceresi
-  let hikayeModalEl = null;
-  const igHikayeModalAc = (baslik, kartlar, baslangic = 0) => {
-    if (hikayeModalEl) hikayeModalEl.remove();
-    let indeks = Math.max(0, Math.min(kartlar.length - 1, baslangic));
-
-    const cubuklar = kartlar.map((_, i) =>
-      el('span', { sinif: 'dk-ig-hikaye-cubuk' + (i <= indeks ? ' dolu' : '') }));
-    const gorselEl = el('img', {
-      src: kartlar[indeks].gorsel,
-      alt: kartlar[indeks].etiket || baslik,
-      sinif: 'dk-ig-hikaye-gorsel',
-    });
-    const altAciklamaEl = el('p', { sinif: 'dk-ig-hikaye-alt-metin' }, kartlar[indeks].etiket || baslik);
-    const sayacEl = el('span', { sinif: 'dk-ig-hikaye-sayac' }, `${indeks + 1} / ${kartlar.length}`);
-
-    const guncelle = (yeniIndeks) => {
-      indeks = (yeniIndeks + kartlar.length) % kartlar.length;
-      gorselEl.src = kartlar[indeks].gorsel;
-      gorselEl.alt = kartlar[indeks].etiket || baslik;
-      altAciklamaEl.textContent = kartlar[indeks].etiket || baslik;
-      sayacEl.textContent = `${indeks + 1} / ${kartlar.length}`;
-      cubuklar.forEach((c, i) => c.classList.toggle('dolu', i <= indeks));
-    };
-
-    const kapat = () => {
-      if (hikayeModalEl) {
-        hikayeModalEl.remove();
-        hikayeModalEl = null;
-      }
-    };
-
-    const paylasBtn = el('button', {
-      type: 'button',
-      sinif: 'dk-ig-paylas-btn',
-      onclick: () => sayfayiPaylas(paylasBtn),
-    }, '🟢 WhatsApp’ta Paylaş');
-
-    hikayeModalEl = el('div', {
-      sinif: 'dk-ig-hikaye-arka',
-      role: 'dialog',
-      'aria-modal': 'true',
-      'aria-label': `${baslik} Instagram hikâye önizlemesi`,
-      onclick: (e) => { if (e.target === hikayeModalEl) kapat(); },
-    },
-      el('div', { sinif: 'dk-ig-hikaye-kutu' },
-        el('div', { sinif: 'dk-ig-hikaye-cubuklar' }, ...cubuklar),
-        el('div', { sinif: 'dk-ig-hikaye-ust' },
-          el('div', { sinif: 'dk-ig-hikaye-profil' },
-            el('span', { sinif: 'dk-ig-yuzen-ikon' }, simge('instagram')),
-            el('div', {},
-              el('strong', {}, `@${DK_IG_AYAR.HESAP} ✓`),
-              el('small', {}, baslik))),
-          sayacEl,
-          el('button', { type: 'button', sinif: 'dk-ig-hikaye-kapat', 'aria-label': 'Kapat', onclick: kapat }, '✕')),
-        el('div', { sinif: 'dk-ig-hikaye-orta' },
-          kartlar.length > 1 ? el('button', {
-            type: 'button',
-            sinif: 'dk-ig-hikaye-yon sol',
-            'aria-label': 'Önceki kart',
-            onclick: () => guncelle(indeks - 1),
-          }, '‹') : null,
-          gorselEl,
-          kartlar.length > 1 ? el('button', {
-            type: 'button',
-            sinif: 'dk-ig-hikaye-yon sag',
-            'aria-label': 'Sonraki kart',
-            onclick: () => guncelle(indeks + 1),
-          }, '›') : null),
-        altAciklamaEl,
-        el('div', { sinif: 'dk-ig-hikaye-alt' },
-          el('a', {
-            href: DK_IG_AYAR.PROFIL_URL,
-            target: '_blank',
-            rel: 'noopener',
-            sinif: 'dk-ig-takip-btn dk-ig-banner-btn',
-            onclick: (e) => igProfiliAc(e),
-          }, simge('instagram'), el('span', {}, `Devamı İçin @${DK_IG_AYAR.HESAP} Takip Et →`)),
-          paylasBtn)));
-
-    document.body.append(hikayeModalEl);
-  };
-
-  window.dkSosyalKartYolu = sosyalKartYoluBul;
-  window.dkSayfaPaylas = sayfayiPaylas;
-  window.dkIgHikayeAc = igHikayeModalAc;
-  window.dkIgKartAc = (sinif, ders, baslik, haftalar = [1]) => {
-    if (sinif && typeof sinif === 'object' && sinif.gorsel) {
-      const b = sinif.baslik || 'Ders Kutusu Instagram Bilgi Kartı';
-      igHikayeModalAc(b, [{ gorsel: sinif.gorsel, etiket: `${b} (@${DK_IG_AYAR.HESAP})` }], 0);
-      return;
-    }
-    const hs = (Array.isArray(haftalar) && haftalar.length ? haftalar : [1]).filter((h) => Number(h) >= 1 && Number(h) <= 16);
-    const liste = (hs.length ? hs : [1]).map((h) => ({
-      gorsel: sosyalKartYoluBul(sinif, ders, h),
-      etiket: `${baslik} · ${h}. Hafta Instagram Bilgi Kartı (@${DK_IG_AYAR.HESAP})`,
-    }));
-    igHikayeModalAc(baslik, liste, 0);
-  };
-
-  // Ana sayfa ve içerik merkezlerinde Instagram "Öne Çıkan Hikâyeler (Stories Highlights)" Halka Şeridi
-  const igHikayeHalkalariEkle = () => {
-    if (yasalSayfaMi || /^\/(tahta|goruntule)\.html$/.test(location.pathname)) return;
-    if ($('.dk-ig-hikaye-serit')) return;
-    const hedef = $('#sinif-merkezi .kap') || $('#ogrenci-agac') || $('#ogretmen-agac') || $('#sinav-sayac-pano');
-    if (!hedef) return;
-
-    const HALKALAR = [
-      {
-        kisa: '8. Sınıf LGS',
-        etiket: 'LGS 2027',
-        kapak: '/sosyal/bilgi-8-matematik-4.png',
-        kartlar: [
-          { gorsel: '/sosyal/bilgi-8-matematik-4.png', etiket: '8. Sınıf Matematik (LGS) · Kareköklü İfadeler ve Yeni Nesil İpuçları' },
-          { gorsel: '/sosyal/bilgi-8-fen-bilimleri-4.png', etiket: '8. Sınıf Fen Bilimleri (LGS) · DNA, Genetik Kod ve Kalıtım Özeti' },
-          { gorsel: '/sosyal/bilgi-8-turkce-4.png', etiket: '8. Sınıf Türkçe (LGS) · Fiilimsiler ve Sözel Mantık Kartları' },
-          { gorsel: '/sosyal/bilgi-8-inkilap-tarihi-4.png', etiket: '8. Sınıf T.C. İnkılap Tarihi · Milli Uyanış Kavram Haritası' },
-        ],
-      },
-      {
-        kisa: '7. Sınıf',
-        etiket: 'Ortaokul',
-        kapak: '/sosyal/bilgi-7-matematik-4.png',
-        kartlar: [
-          { gorsel: '/sosyal/bilgi-7-matematik-4.png', etiket: '7. Sınıf Matematik · Tam Sayılar ve Rasyonel Sayılar Serisi' },
-          { gorsel: '/sosyal/bilgi-7-fen-bilimleri-4.png', etiket: '7. Sınıf Fen Bilimleri · Hücre, Mitoz ve Mayoz Bölünme' },
-          { gorsel: '/sosyal/bilgi-7-turkce-4.png', etiket: '7. Sınıf Türkçe · Fiillerde Kip ve Anlam Kayması' },
-        ],
-      },
-      {
-        kisa: '6. Sınıf',
-        etiket: 'Maarif',
-        kapak: '/sosyal/bilgi-6-fen-bilimleri-4.png',
-        kartlar: [
-          { gorsel: '/sosyal/bilgi-6-matematik-4.png', etiket: '6. Sınıf Matematik · Çarpanlar, Katlar ve Bölünebilme' },
-          { gorsel: '/sosyal/bilgi-6-fen-bilimleri-4.png', etiket: '6. Sınıf Fen Bilimleri · Güneş Sistemi ve Tutulmalar' },
-          { gorsel: '/sosyal/bilgi-6-turkce-4.png', etiket: '6. Sınıf Türkçe · Sözcükte ve Cümlede Anlam' },
-        ],
-      },
-      {
-        kisa: '5. Sınıf',
-        etiket: 'Maarif',
-        kapak: '/sosyal/bilgi-5-matematik-4.png',
-        kartlar: [
-          { gorsel: '/sosyal/bilgi-5-matematik-4.png', etiket: '5. Sınıf Matematik · Doğal Sayılar ve Geometrik Nicelikler' },
-          { gorsel: '/sosyal/bilgi-5-fen-bilimleri-4.png', etiket: '5. Sınıf Fen Bilimleri · Gökyüzündeki Komşularımız ve Kuvvet' },
-          { gorsel: '/sosyal/bilgi-5-turkce-4.png', etiket: '5. Sınıf Türkçe · Okuma ve Anlama Becerileri' },
-        ],
-      },
-      {
-        kisa: '9–10. Sınıf',
-        etiket: 'Lise',
-        kapak: '/sosyal/bilgi-9-matematik-4.png',
-        kartlar: [
-          { gorsel: '/sosyal/bilgi-9-matematik-4.png', etiket: '9. Sınıf Matematik · Gerçek Sayılar ve Cebir Özeti' },
-          { gorsel: '/sosyal/bilgi-9-fizik-4.png', etiket: '9. Sınıf Fizik · Fizik Bilimi ve Kuvvet-Hareket' },
-          { gorsel: '/sosyal/bilgi-10-kimya-4.png', etiket: '10. Sınıf Kimya · Kimyanın Temel Kanunları ve Mol' },
-        ],
-      },
-      {
-        kisa: '11–12 YKS',
-        etiket: 'TYT / AYT',
-        kapak: '/sosyal/bilgi-12-matematik-4.png',
-        kartlar: [
-          { gorsel: '/sosyal/bilgi-12-matematik-4.png', etiket: '12. Sınıf Matematik (AYT) · Üstel ve Logaritmik Fonksiyonlar' },
-          { gorsel: '/sosyal/bilgi-12-fizik-4.png', etiket: '12. Sınıf Fizik (AYT) · Çembersel ve Dönme Hareketi' },
-          { gorsel: '/sosyal/bilgi-11-biyoloji-4.png', etiket: '11. Sınıf Biyoloji (AYT) · İnsan Fizyolojisi ve Sinir Sistemi' },
-        ],
-      },
-      {
-        kisa: 'Plan & Kâğıt',
-        etiket: '1–12. Sınıf',
-        kapak: '/sosyal/afis-07-calisma.png',
-        kartlar: [
-          { gorsel: '/sosyal/afis-07-calisma.png', etiket: '5–12. Sınıf Cevapsız ve Cevaplı Çalışma Kâğıtları Serisi' },
-          { gorsel: '/sosyal/afis-08-gunluk-plan.png', etiket: '1–12. Sınıf (İlkokul–Ortaokul–Lise) Okul ve Öğretmen Adına Özel Günlük & Yıllık Planlar' },
-        ],
-      },
-    ];
-
-    const serit = el('div', { sinif: 'dk-ig-hikaye-serit', 'aria-label': '@derskutusuinfo Instagram öne çıkan hikâyeler' },
-      el('div', { sinif: 'dk-ig-hikaye-sol' },
-        el('span', { sinif: 'dk-ig-hikaye-canli-nokta' }),
-        el('strong', {}, `@${DK_IG_AYAR.HESAP} Hikâyeler`),
-        el('small', {}, 'Dokun ve Önizle')),
-      el('div', { sinif: 'dk-ig-hikaye-halkalar' },
-        ...HALKALAR.map((h) =>
-          el('button', {
-            type: 'button',
-            sinif: 'dk-ig-halka-btn',
-            title: `${h.kisa} Instagram özet kartlarını önizle`,
-            onclick: () => igHikayeModalAc(`${h.kisa} · ${h.etiket}`, h.kartlar, 0),
-          },
-            el('span', { sinif: 'dk-ig-halka-cerceve' },
-              el('img', { src: h.kapak, alt: h.kisa, loading: 'lazy', sinif: 'dk-ig-halka-img' })),
-            el('span', { sinif: 'dk-ig-halka-ad' }, h.kisa)))),
-      el('a', {
-        href: DK_IG_AYAR.PROFIL_URL,
-        target: '_blank',
-        rel: 'noopener',
-        sinif: 'dk-ig-takip-btn dk-ig-hikaye-takip-mini',
-        onclick: (e) => igProfiliAc(e),
-      }, simge('instagram'), el('span', {}, 'Takip Et')));
-
-    if (hedef.id === 'sinav-sayac-pano') {
-      hedef.before(serit);
-    } else {
-      hedef.prepend(serit);
-    }
-  };
-  igHikayeHalkalariEkle();
-
-  // Sayfa içi @derskutusuinfo Takip & Paylaşım Vitrini (Konu özetleri, çalışma kâğıtları, yazılılar, sınavlar, planlar, öğrenci/öğretmen sayfaları)
-  const sayfaIciIgBannerEkle = () => {
-    if (yasalSayfaMi || /^\/(tahta|goruntule)\.html$/.test(location.pathname)) return;
-    if ($('.dk-ig-sayfa-banner')) return;
-
-    const temizYol = location.pathname.replace(/^\/+/, '');
-    const ozetEsles = temizYol.match(/^ozet\/(\d+)-([a-z0-9-]+)-hafta-(\d+)\.html$/)
-      || temizYol.match(/^calisma\/(\d+)-([a-z0-9-]+)-(\d+)\.html$/);
-
-    // Konu özeti (.ozet-bas .g-dugmeler) ve çalışma kâğıdı (.ck-web-bas .g-dugmeler) üst çubuğuna "📸 IG Özeti" ve "🟢 WhatsApp’ta Paylaş" düğmelerini ekle
-    const ustDugmeler = $('.ck-web-bas .g-dugmeler') || $('.ozet-bas .g-dugmeler');
-    if (ustDugmeler && ozetEsles && !$('.ck-ig-kart-btn', ustDugmeler)) {
-      const sinifNo = Number(ozetEsles[1]) || 8;
-      const dersKod = ozetEsles[2];
-      const haftaNo = Number(ozetEsles[3]) || 1;
-      const ckBaslik = ($('h1')?.textContent || `${sinifNo}. Sınıf ${haftaNo}. Hafta`).trim();
-      const haftalar = [haftaNo, (haftaNo % 8) + 1, ((haftaNo + 1) % 8) + 1, ((haftaNo + 2) % 8) + 1];
-      const seri = haftalar.map((h, idx) => ({
-        gorsel: sosyalKartYoluBul(sinifNo, dersKod, h),
-        etiket: idx === 0 ? `${ckBaslik} · ${h}. Hafta IG Özeti` : `${sinifNo}. Sınıf · ${h}. Hafta IG Özeti (@${DK_IG_AYAR.HESAP})`,
-      }));
-      const igKartBtn = el('button', {
-        type: 'button',
-        sinif: 'dugme ck-ig-kart-btn',
-        title: 'Bu konunun @derskutusuinfo Instagram özet kartı serisini ekranda aç',
-        onclick: () => igHikayeModalAc(`${sinifNo}. Sınıf · ${haftaNo}. Hafta IG Özeti`, seri, 0),
-      }, '📸 IG Özeti');
-      const ckWpBtn = el('button', {
-        type: 'button',
-        sinif: 'dugme ck-wp-paylas-btn',
-        title: 'Bu sayfayı WhatsApp’ta paylaş',
-        onclick: () => sayfayiPaylas(ckWpBtn),
-      }, '🟢 WhatsApp’ta Paylaş');
-      ustDugmeler.append(igKartBtn, ckWpBtn);
-
-      const fkartAraclar = $('.fkart-araclar');
-      if (fkartAraclar && !$('.fkart-ig-btn', fkartAraclar)) {
-        fkartAraclar.append(
-          el('button', {
-            type: 'button',
-            sinif: 'dugme fkart-ig-btn',
-            title: 'Bu konunun görsel Instagram kartını aç',
-            onclick: () => igHikayeModalAc(`${sinifNo}. Sınıf · ${haftaNo}. Hafta IG Özeti`, seri, 0),
-          }, '📸 IG Kartı')
-        );
-      }
-
-      const etkBas = $('#etkinlikler .etk-bas');
-      if (etkBas && !$('.etk-wp-btn', etkBas)) {
-        etkBas.append(
-          el('button', {
-            type: 'button',
-            sinif: 'dugme etk-wp-btn',
-            title: 'Bu etkinliği arkadaşlarınla WhatsApp’ta paylaş',
-            onclick: (ev) => sayfayiPaylas(ev.currentTarget, `🎯 ${ckBaslik} Etkileşimli Etkinlikleri — Sen de çöz ve @${DK_IG_AYAR.HESAP} ders kartlarını incele:`),
-          }, '🟢 Etkinliği Paylaş')
-        );
-      }
-    }
-
-    // sinif.html ve ogrenci.html sayfasında seçilen sınıfın tüm ana ders IG kartlarını açan ve sayfayı paylaşan hızlı çubuk
-    const sinifCubukEkle = () => {
-      if (!/^(sinif|ogrenci)\.html$/i.test(temizYol) || $('.sinif-ig-cubuk')) return;
-      const sinifSayfaKap = $('.sayfa-bas .kap') || $('#agac .agac-bas .kap');
-      if (!sinifSayfaKap) return;
-      const sp = new URLSearchParams(location.search);
-      const sNo = Math.max(5, Math.min(12, Number(sp.get('no') || sp.get('s') || sp.get('sinif')) || 8));
-      const branslar = sNo <= 8
-        ? [
-            ['matematik', 'Matematik'],
-            ['fen-bilimleri', 'Fen Bilimleri'],
-            ['turkce', 'Türkçe'],
-            [sNo === 8 ? 'tc-inkilap-tarihi-ve-ataturkculuk' : 'sosyal-bilgiler', sNo === 8 ? 'T.C. İnkılap Tarihi' : 'Sosyal Bilgiler'],
-            ['ingilizce', 'İngilizce'],
-            ['din-kulturu-ve-ahlak-bilgisi', 'Din Kültürü'],
-          ]
-        : [
-            ['matematik', 'Matematik'],
-            ['turk-dili-ve-edebiyati', 'Türk Dili ve Edebiyatı'],
-            ['fizik', 'Fizik'],
-            ['kimya', 'Kimya'],
-            ['biyoloji', 'Biyoloji'],
-            ['tarih', 'Tarih'],
-          ];
-      const sinifKartlari = branslar.map(([kod, ad]) => ({
-        gorsel: sosyalKartYoluBul(sNo, kod, 4),
-        etiket: `${sNo}. Sınıf ${ad} · Instagram Konu Özeti Kartı (@${DK_IG_AYAR.HESAP})`,
-      }));
-      const sinifCubuk = el('div', { sinif: 'g-dugmeler y-ust sinif-ig-cubuk' },
-        el('button', {
-          type: 'button',
-          sinif: 'dugme ck-ig-kart-btn',
-          onclick: () => igHikayeModalAc(`${sNo}. Sınıf · Tüm Dersler IG Konu Kartları`, sinifKartlari, 0),
-        }, `📸 ${sNo}. Sınıf IG Konu Kartları (${sinifKartlari.length} Ders)`),
-        el('button', {
-          type: 'button',
-          sinif: 'dugme ck-wp-paylas-btn',
-          onclick: (ev) => sayfayiPaylas(ev.currentTarget, `📚 ${sNo}. Sınıf Tüm Dersler Konu Özetleri, Çalışma Kâğıtları ve Yazılılar (@${DK_IG_AYAR.HESAP}):`),
-        }, '🟢 Sınıf Sayfasını Paylaş'),
-        el('a', {
-          sinif: 'dugme',
-          href: DK_IG_AYAR.PROFIL_URL,
-          target: '_blank',
-          rel: 'noopener',
-          onclick: (e) => igProfiliAc(e),
-        }, `📸 @${DK_IG_AYAR.HESAP}`));
-      sinifSayfaKap.append(sinifCubuk);
-    };
-    sinifCubukEkle();
-    const agacKok = $('#agac');
-    if (agacKok && 'MutationObserver' in window) {
-      new MutationObserver(() => sinifCubukEkle()).observe(agacKok, { childList: true });
-    }
-
-    const hedefYer = $('.ozet-sonu-kart') || $('.ck-sayfalar') || $('#nh-duzen') || $('#asds-bolum') || $('#yazili-icerik') || $('#p-indir') || $('#sinif-merkezi') || $('#agac') || $('#ders-listesi') || $('#k-alan') || $('#a-alan') || $('#belge-gruplari') || $('#kartlar') || $('#arama-sonuclari');
-    if (!hedefYer) return;
-
-    let kartOnizleme = null;
-    let buyutBtn = null;
-    if (ozetEsles) {
-      const kartUrl = sosyalKartYoluBul(ozetEsles[1], ozetEsles[2], ozetEsles[3]);
-      const baslikMetin = ($('h1')?.textContent || `${ozetEsles[1]}. Sınıf ${ozetEsles[3]}. Hafta`).trim();
-      const img = el('img', {
-        src: kartUrl,
-        alt: `${ozetEsles[1]}. sınıf Instagram bilgi kartı`,
-        loading: 'lazy',
-        sinif: 'dk-ig-banner-kart-img',
-        onerror: () => {
-          if (kartOnizleme) kartOnizleme.remove();
-          if (buyutBtn) buyutBtn.remove();
-        },
-      });
-      kartOnizleme = el('button', {
-        type: 'button',
-        sinif: 'dk-ig-banner-kart-bag',
-        title: 'Bu konunun Instagram bilgi kartını büyüt',
-        onclick: () => igHikayeModalAc(`${ozetEsles[1]}. Sınıf · ${ozetEsles[3]}. Hafta`, [{ gorsel: kartUrl, etiket: baslikMetin }], 0),
-      }, img);
-      buyutBtn = el('button', {
-        type: 'button',
-        sinif: 'dk-ig-paylas-btn',
-        onclick: () => igHikayeModalAc(`${ozetEsles[1]}. Sınıf · ${ozetEsles[3]}. Hafta`, [{ gorsel: kartUrl, etiket: baslikMetin }], 0),
-      }, '🔍 Bilgi Kartını Büyüt');
-    }
-
-    const paylasBtn = el('button', {
-      type: 'button',
-      sinif: 'dk-ig-paylas-btn',
-      onclick: () => sayfayiPaylas(paylasBtn),
-    }, '🟢 WhatsApp’ta Paylaş');
-
-    const takipBag = el('a', {
-      href: DK_IG_AYAR.PROFIL_URL,
-      target: '_blank',
-      rel: 'noopener',
-      sinif: 'dk-ig-takip-btn dk-ig-banner-btn',
-      onclick: (e) => igProfiliAc(e),
-    },
-      simge('instagram'),
-      el('span', {}, `@${DK_IG_AYAR.HESAP} Takip Et →`));
-
-    const banner = el('aside', { sinif: 'dk-ig-sayfa-banner', 'aria-label': 'Instagram eğitim topluluğu' },
-      el('div', { sinif: 'dk-ig-banner-sol' },
-        kartOnizleme || el('div', { sinif: 'dk-ig-kamera-ikon' }, simge('instagram')),
-        el('div', { sinif: 'dk-ig-banner-metin' },
-          el('div', { sinif: 'dk-ig-banner-ust' },
-            el('strong', {}, `@${DK_IG_AYAR.HESAP}`),
-            el('span', { sinif: 'dk-ig-banner-rozet' }, '750+ Görsel Özet & Yazılı Serisi')),
-          el('p', {}, ozetEsles
-            ? 'Bu dersin görsel bilgi kartı serisi, çalışma kâğıtları, ortak yazılı sınav soruları ve deneme duyuruları için @derskutusuinfo Instagram hesabımızı takip edin ve bildirim zilini (🔔) açın.'
-            : 'Yeni yazılı sınav kâğıtları, ASDS denemeleri ve günlük görsel konu özeti kartları için Instagram hesabımızı takip edin ve bildirim zilini (🔔) açın.'))),
-      el('div', { sinif: 'dk-ig-banner-sag' },
-        takipBag,
-        buyutBtn,
-        paylasBtn));
-
-    if (hedefYer.classList.contains('ozet-sonu-kart')) {
-      hedefYer.before(banner);
-    } else {
-      hedefYer.after(banner);
-    }
-  };
-  sayfaIciIgBannerEkle();
-
-  // PDF / Word / ZIP indirildiğinde sağ altta çıkan "Instagram Bildirim Zili 🔔 & Takip" bilgi kartı
-  let bildirimEl = null;
-  const indirmeIgBildirimiGoster = () => {
-    if (bildirimEl) bildirimEl.remove();
-    const kapatBtn = el('button', {
-      type: 'button',
-      sinif: 'dk-ig-toast-kapat',
-      'aria-label': 'Bildirimi kapat',
-      onclick: () => { if (bildirimEl) { bildirimEl.remove(); bildirimEl = null; } },
-    }, '✕');
-    const paylasMini = el('button', {
-      type: 'button',
-      sinif: 'dk-ig-toast-paylas',
-      onclick: () => sayfayiPaylas(paylasMini),
-    }, '📲 Arkadaşına Gönder');
-
-    bildirimEl = el('aside', { sinif: 'dk-ig-indir-toast', role: 'status', 'aria-live': 'polite' },
-      kapatBtn,
-      el('div', { sinif: 'dk-ig-toast-baslik' },
-        el('span', { sinif: 'dk-ig-toast-ikon' }, '📄'),
-        el('strong', {}, 'Dosyanız İndiriliyor! Yeni Sınavları Kaçırmayın')),
-      el('p', {}, `Yeni ortak yazılı kâğıtları ve deneme sınavları yüklendiğinde anında haberdar olmak için @${DK_IG_AYAR.HESAP} Instagram hikayelerimizi takip edin ve bildirim zilini 🔔 açın.`),
-      el('div', { sinif: 'dk-ig-toast-eylemler' },
-        el('a', {
-          href: DK_IG_AYAR.PROFIL_URL,
-          target: '_blank',
-          rel: 'noopener',
-          sinif: 'dk-ig-takip-btn dk-ig-toast-btn',
-          onclick: (e) => igProfiliAc(e),
-        }, simge('instagram'), el('span', {}, `@${DK_IG_AYAR.HESAP} Sayfasını Aç`)),
-        paylasMini));
-    document.body.append(bildirimEl);
-    setTimeout(() => {
-      if (bildirimEl) {
-        bildirimEl.remove();
-        bildirimEl = null;
-      }
-    }, 9500);
-  };
-
-  document.addEventListener('click', (e) => {
-    const indirOge = e.target.closest('a[download], a[href*=".pdf"], a[href*=".docx"], a[href*=".xlsx"], a[href*=".zip"], #p-indir button');
-    if (indirOge) {
-      setTimeout(indirmeIgBildirimiGoster, 400);
-    }
-  });
 })();

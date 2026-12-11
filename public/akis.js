@@ -49,7 +49,11 @@ function videolariGoster(v) {
   }));
 }
 
-function instagramGoster(v, ayar) {
+function instagramGoster() {
+  const b = $('#ig-blok'); if (b) b.remove();
+  return;
+}
+function _eskiInstagramGosterKapali(v, ayar) {
   const blok = $('#ig-blok');
   const kutu = $('#ig-listesi');
   if (!blok || !kutu) return;
@@ -189,7 +193,7 @@ function izinKutusu(metin, dugme, tamam) {
 }
 
 (async () => {
-  const [{ ayar, dersler, icerikler }, yt, ig] = await Promise.all([ortakVeri, veri('youtube.json'), veri('instagram.json')]);
+  const [{ ayar, dersler, icerikler }, yt, ig] = await Promise.all([ortakVeri, veri('youtube.json'), Promise.resolve(null)]);
   siniflariGoster(dersler, icerikler);
   turSayilari(icerikler);
   videolariGoster(yt);

@@ -458,16 +458,7 @@ def sayfa_uret(o, dersler, icerikler, hafta_haritasi=None):
         '</nav>'
     )
 
-    sosyal_kutu = (
-        '      <aside class="sosyal-davet" aria-label="Sosyal medya takip çağrısı">'
-        '<div class="sd-sol"><span class="sd-simge" aria-hidden="true"><svg><use href="#s-instagram"/></svg></span><div>'
-        f'<strong>{o["sinif"]}. sınıf {e(ad)} bilgi kartları ve yazılı serileri için Instagram\'dayız!</strong>'
-        f'<p>{o["sinif"]}. sınıf konu özeti kartlarını, yazılıya hazırlık karusellerini ve yeni çalışma kâğıtlarını kaçırmamak için <b>@derskutusuinfo</b> hesabımızı takip edin.</p>'
-        '</div></div><div class="sd-eylemler">'
-        '<a class="dugme sd-ig" href="https://www.instagram.com/derskutusuinfo/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#s-instagram"/></svg><span>@derskutusuinfo · Takip et</span></a>'
-        '<a class="dugme sd-fb" href="https://www.facebook.com/derskutusuinfo" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#s-facebook"/></svg><span>Facebook</span></a>'
-        '</div></aside>'
-    )
+    sosyal_kutu = ''
     govde = f'''  <div class="okuma-cubuk" aria-hidden="true"><i id="okuma-ilerleme"></i></div>
   <section class="sayfa-bas ozet-bas ders-{o["ders"]}" data-ozet-kimlik="{ozet_kimlik}">
     <div class="kap">

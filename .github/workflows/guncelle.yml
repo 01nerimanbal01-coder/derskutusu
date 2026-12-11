@@ -37,18 +37,8 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: YouTube ve Instagram akışlarını al
-        env:
-          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+      - name: YouTube akışını al
         run: python araclar/akis_guncelle.py
-
-      - name: Yenilenen Instagram anahtarını sakla
-        if: ${{ hashFiles('.yeni_ig_token') != '' }}
-        env:
-          GH_TOKEN: ${{ secrets.GH_PAT }}
-        run: |
-          if [ -n "$GH_TOKEN" ]; then gh secret set IG_TOKEN < .yeni_ig_token; fi
-          rm -f .yeni_ig_token
 
       - name: Toplam ziyaret sayısını al
         env:
@@ -62,6 +52,9 @@ jobs:
           CF_ACCOUNT_ID: 6aa67a3c005bba9f3597a16e0140dfde   # hesap kimliği (gizli değil)
           GH_TOKEN: ${{ github.token }}
         run: python araclar/ders_dagitim_okullar.py
+
+      - name: Kaldırılan Instagram görsellerini temizle
+        run: rm -rf public/sosyal
 
       - name: Özetleri derle ve hata denetimini çalıştır
         run: |

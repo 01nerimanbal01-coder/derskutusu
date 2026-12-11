@@ -132,7 +132,8 @@ def youtube(ayar):
 
 # ---------- Instagram ----------
 def instagram():
-    anahtar = os.environ.get('IG_TOKEN', '').strip()
+    # Instagram entegrasyonu ve görselleri kullanıcı kararıyla kapatıldı.
+    return False
     if not anahtar:
         return False
     # Uzun ömürlü anahtar 60 gün geçerli; her çalışmada süresi yeniden 60 güne uzatılır.

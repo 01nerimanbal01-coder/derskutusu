@@ -86,19 +86,7 @@ def reklam_yeri(ad):
     return f'<aside class="reklam" data-reklam="{yer}" aria-label="Reklam" hidden><div class="kap"><span class="reklam-etiket">Reklam</span>{birim}</div></aside>\n'
 
 
-SOSYAL_DAVET = '''  <div class="kap"><aside class="sosyal-davet" aria-label="Sosyal medya takip çağrısı">
-    <div class="sd-sol">
-      <span class="sd-simge" aria-hidden="true"><svg><use href="#s-instagram"/></svg></span>
-      <div>
-        <strong>Günlük bilgi kartları ve yazılı serileri için Instagram'dayız!</strong>
-        <p>5–12. sınıf konu özeti kartlarını, yazılıya hazırlık karusellerini ve yeni çalışma kâğıtlarını kaçırmamak için <b>@derskutusuinfo</b> hesabımızı takip edin.</p>
-      </div>
-    </div>
-    <div class="sd-eylemler">
-      <a class="dugme sd-ig" href="https://www.instagram.com/derskutusuinfo/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#s-instagram"/></svg><span>@derskutusuinfo · Takip et</span></a>
-      <a class="dugme sd-fb" href="https://www.facebook.com/derskutusuinfo" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#s-facebook"/></svg><span>Facebook</span></a>
-    </div>
-  </aside></div>'''
+SOSYAL_DAVET = ''
 
 
 def sema_olustur(ad, baslik, aciklama, sema_ek=None):
@@ -111,7 +99,6 @@ def sema_olustur(ad, baslik, aciklama, sema_ek=None):
         'logo': 'https://derskutusu.com/simge-512.png',
         'email': 'info@derskutusu.com',
         'sameAs': [
-            'https://www.instagram.com/derskutusuinfo/',
             'https://www.facebook.com/derskutusuinfo',
             'https://www.youtube.com/@derskutusuinfo',
         ],
@@ -603,7 +590,6 @@ GOVDE = {
       <button class="dugme" type="button" id="t-ig-kart" title="Haftalık Instagram konu kartı aç ya da tahtaya ekle">📸 IG Kartı</button>
       <button class="dugme" type="button" id="t-video" title="Ekran, tahta ve ses kaydı al">● Ders Kaydı</button>
       <button class="dugme" type="button" id="t-paylas" title="Tahtayı WhatsApp veya bağlantıyla paylaş">🟢 Paylaş</button>
-      <a class="dugme ig-takip-mini" href="https://www.instagram.com/derskutusuinfo/" target="_blank" rel="noopener" title="@derskutusuinfo Instagram sayfasını ziyaret et"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:14px;height:14px;vertical-align:-2px;margin-right:3px;fill:currentColor;"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>@derskutusuinfo</a>
       <button class="dugme" type="button" id="t-kaydet"><svg><use href="#s-indir"/></svg>PNG</button>
       <button class="dugme ana" type="button" id="t-tam"><svg><use href="#s-buyut"/></svg>Tam ekran</button>
     </div>
@@ -641,8 +627,7 @@ GOVDE = {
         <h2>Takip edin</h2>
         <p>Yeni içerikleri ilk siz görün. Takip etmek ve videolara yorum bırakmak da bize destek olur.</p>
         <div class="katki-sosyal">
-          <a class="dugme ana" href="https://www.instagram.com/derskutusuinfo/" data-sosyal="instagram" target="_blank" rel="noopener"><svg><use href="#s-instagram"/></svg>@derskutusuinfo · Instagram</a>
-          <a class="dugme" href="https://www.youtube.com/@derskutusuinfo" data-sosyal="youtube" target="_blank" rel="noopener"><svg><use href="#s-youtube"/></svg>YouTube</a>
+          <a class="dugme ana" href="https://www.youtube.com/@derskutusuinfo" data-sosyal="youtube" target="_blank" rel="noopener"><svg><use href="#s-youtube"/></svg>YouTube</a>
           <a class="dugme" href="https://www.facebook.com/derskutusuinfo" data-sosyal="facebook" target="_blank" rel="noopener"><svg><use href="#s-facebook"/></svg>Facebook</a>
         </div>
       </article>
@@ -940,7 +925,7 @@ GOVDE['ders-dagitim.html'] = ('Ders dağıtım programı', 'Okullar için ücret
         }, function () { });
       })();
       </script>
-      <div class="g-dugmeler y-ust"><a class="dugme ana" href="/ders-dagitim-uygulama.html">Tam ekranda aç</a> <a class="dugme" href="#ddp-nasil">Nasıl kullanılır?</a> <a class="dugme" href="https://api.whatsapp.com/send?text=Okullar%20i%C3%A7in%20%C3%BCcretsiz%20Ders%20Da%C4%9F%C4%B1t%C4%B1m%20Program%C4%B1%20(PDF%20ve%20Excel%20%C3%A7%C4%B1kt%C4%B1l%C4%B1)%3A%20https%3A%2F%2Fderskutusu.com%2Fders-dagitim.html" target="_blank" rel="noopener">🟢 Okul Yönetimiyle Paylaş</a> <a class="dugme" href="https://www.instagram.com/derskutusuinfo/" target="_blank" rel="noopener"><svg><use href="#s-instagram"/></svg>@derskutusuinfo</a></div>
+      <div class="g-dugmeler y-ust"><a class="dugme ana" href="/ders-dagitim-uygulama.html">Tam ekranda aç</a> <a class="dugme" href="#ddp-nasil">Nasıl kullanılır?</a> <a class="dugme" href="https://api.whatsapp.com/send?text=Okullar%20i%C3%A7in%20%C3%BCcretsiz%20Ders%20Da%C4%9F%C4%B1t%C4%B1m%20Program%C4%B1%20(PDF%20ve%20Excel%20%C3%A7%C4%B1kt%C4%B1l%C4%B1)%3A%20https%3A%2F%2Fderskutusu.com%2Fders-dagitim.html" target="_blank" rel="noopener">🟢 Okul Yönetimiyle Paylaş</a></div>
     </div>
   </section>
   <div class="kap ddp-kap">
@@ -1163,7 +1148,7 @@ GOVDE['iletisim.html'] = ('İletişim', 'Ders Kutusu ile iletişim: soru, öneri
     </ul>
 
     <h2>Sosyal Medya ve Duyuru Kanallarımız</h2>
-    <p>Yeni eklenen haftalık ders özetlerini, yazılı hazırlık serilerini ve ASDS deneme duyurularını resmi sosyal medya hesaplarımızdan da takip edebilirsiniz: <a href="https://www.instagram.com/derskutusuinfo/" target="_blank" rel="noopener">Instagram (@derskutusuinfo)</a> · <a href="https://www.youtube.com/@derskutusuinfo" target="_blank" rel="noopener">YouTube (@derskutusuinfo)</a> · <a href="https://www.facebook.com/derskutusuinfo" target="_blank" rel="noopener">Facebook (@derskutusuinfo)</a>.</p>
+    <p>Yeni eklenen haftalık ders özetlerini, yazılı hazırlık serilerini ve ASDS deneme duyurularını resmi sosyal medya hesaplarımızdan da takip edebilirsiniz: <a href="https://www.youtube.com/@derskutusuinfo" target="_blank" rel="noopener">YouTube (@derskutusuinfo)</a> · <a href="https://www.facebook.com/derskutusuinfo" target="_blank" rel="noopener">Facebook (@derskutusuinfo)</a>.</p>
 
     <h2>Değerlendirme ve Yanıt Sürecimiz</h2>
     <p>Öğretmen, öğrenci ve velilerden gelen her e-posta doğrudan içerik ve yazılım geliştirme ekibimiz tarafından okunur. Konu anlatımları, çalışma kâğıtları veya sınav anahtarlarıyla ilgili maddi hata bildirimleri en yüksek öncelikle ele alınarak kaynak ders kitabıyla karşılaştırılır ve doğrulanan düzeltmeler aynı gün içinde yayına yansıtılır. Kurumsal iş birliği, açık kaynak eğitim projeleri ve gizlilik politikamızla ilgili sorularınız da gizlilik ilkelerimiz çerçevesinde titizlikle yanıtlanır.</p>
