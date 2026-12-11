@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Yansıma Dönüşümü &amp; Canlı Ayna Katlama (MAT.7.3.1) — Mustafa Fatih Bal</title>
+  <meta name="description" content="Mustafa Fatih Bal 7. Sınıf Matematik MAT.7.3.1: Kareli ve noktalı kâğıtta yatay, dikey ve 45 derece eğik simetri doğrusuna göre canlı yansıma dönüşümü ve ayna katlama atölyesi." />
+  <link rel="canonical" href="https://derskutusu.com/atolye/mat-7-3-1.html" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="cekirdek/mfb-kabuk.css?v=20261211-1" />
+  <style>
+    .board-wrap {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      width: 100%; height: 100%; padding: 48px 12px 12px;
+      position: relative; overflow: hidden;
+    }
+    #mirror-svg {
+      width: 100%; height: 100%; max-width: 720px; max-height: 620px;
+      touch-action: none; user-select: none; display: block;
+    }
+    .grid-line { stroke: rgba(19, 34, 56, 0.11); stroke-width: 1; }
+    [data-theme="dark"] .grid-line { stroke: rgba(164, 194, 230, 0.13); }
+    .grid-major { stroke: rgba(19, 34, 56, 0.2); stroke-width: 1.25; }
+    [data-theme="dark"] .grid-major { stroke: rgba(164, 194, 230, 0.24); }
+    .grid-dot { fill: rgba(19, 34, 56, 0.34); }
+    [data-theme="dark"] .grid-dot { fill: rgba(164, 194, 230, 0.42); }
+    .mirror-line { stroke: #c85a17; stroke-width: 3; stroke-dasharray: 9 6; stroke-linecap: round; }
+    [data-theme="dark"] .mirror-line { stroke: #f08a42; }
+    .orig-poly { fill: rgba(29, 112, 212, 0.22); stroke: #1d70d4; stroke-width: 2.8; stroke-linejoin: round; }
+    .refl-poly { fill: rgba(17, 138, 97, 0.22); stroke: #118a61; stroke-width: 2.8; stroke-linejoin: round; }
+    .fold-poly { fill: rgba(200, 90, 23, 0.24); stroke: #c85a17; stroke-width: 2.4; stroke-dasharray: 5 4; stroke-linejoin: round; }
+    .user-poly { fill: rgba(217, 149, 22, 0.2); stroke: #d99516; stroke-width: 2.6; stroke-linejoin: round; }
+    .perp-line { stroke: rgba(200, 90, 23, 0.52); stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .right-mark { fill: none; stroke: #c85a17; stroke-width: 1.5; }
+    .vertex-handle { cursor: grab; transition: r 120ms ease; }
+    .vertex-handle:hover { r: 9; }
+    .vertex-handle:active { cursor: grabbing; }
+    .v-label { font-family: var(--font-ui); font-size: 13px; font-weight: 800; pointer-events: none; }
+    .dist-pill rect { fill: var(--surface-solid); stroke: var(--brand-border); stroke-width: 1.1; }
+    .dist-pill text { fill: var(--brand); font-family: var(--font-mono); font-size: 11px; font-weight: 800; pointer-events: none; }
+    .hit-pt { fill: transparent; cursor: pointer; }
+    .hit-pt:hover { fill: rgba(200, 90, 23, 0.24); }
+    .prop-list { display: flex; flex-direction: column; gap: 7px; }
+    .prop-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-size: 0.77rem; font-weight: 700;
+    }
+    .prop-badge-ok { color: var(--green); font-weight: 800; }
+    .prop-badge-flip { color: var(--brand); font-weight: 800; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 10px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-size: 0.77rem; font-weight: 700; margin-bottom: 6px;
+    }
+    .toggle-row input { width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; }
+    .hidden-ans .ans-val { filter: blur(7px); opacity: 0.14; user-select: none; }
+    .svg-opt svg { width: 98px; height: 80px; display: block; }
+    .rule-card {
+      margin-top: 10px; padding: 10px 11px; border-radius: 12px;
+      background: var(--brand-soft); border: 1.5px solid var(--brand-border);
+      font-size: 0.76rem; line-height: 1.46; color: var(--text-primary);
+    }
+    .rule-card strong { color: var(--brand); }
+    .draw-step-pill {
+      padding: 8px 10px; border-radius: 10px; background: var(--blue-soft);
+      border: 1px solid rgba(29, 112, 212, 0.28); color: var(--blue);
+      font-size: 0.78rem; font-weight: 800; margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body class="atolye-tam">
+  <main class="mfb-workspace">
+    <!-- SOL PANEL: 4 MOD KONTROLLERİ -->
+    <aside class="mfb-panel">
+      <div class="mfb-panel-head">
+        <h2 class="mfb-panel-title" id="left-title">Keşfet &amp; Ayna Katlama</h2>
+        <span class="mfb-badge">MAT.7.3.1</span>
+      </div>
+      <div class="mfb-panel-body">
+        <!-- SEKME 1: KEŞFET & KATLA -->
+        <div class="mfb-pane active" id="pane-explore">
+          <div class="mfb-sec-lbl">Canlı Ayna Katlama Kanıtı</div>
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head">
+              <span>Katlama Açısı</span>
+              <span id="val-fold" class="tabular mfb-slider-val">0°</span>
+            </div>
+            <input type="range" id="sl-fold" min="0" max="180" value="0" />
+          </div>
+          <div class="mfb-btn-grid" style="margin-bottom:10px">
+            <button class="mfb-btn primary" id="btn-fold-play">▶ Katla &amp; Kanıtla</button>
+            <button class="mfb-btn" id="btn-fold-reset">↺ Aç (0°)</button>
+          </div>
+
+          <div class="mfb-sec-lbl">Simetri Doğrusu (d) Yönü</div>
+          <div class="mfb-btn-grid" style="margin-bottom:8px">
+            <button class="mfb-btn active" data-axis="v">Dikey (|)</button>
+            <button class="mfb-btn" data-axis="h">Yatay (—)</button>
+            <button class="mfb-btn" data-axis="d1">Eğik 45° (/)</button>
+            <button class="mfb-btn" data-axis="d2">Eğik 45° (\)</button>
+          </div>
+          <div class="mfb-slider-row" id="axis-pos-wrap">
+            <div class="mfb-slider-head">
+              <span>Ayna Konumu</span>
+              <span id="val-axis-pos" class="tabular mfb-slider-val">Orta (7)</span>
+            </div>
+            <input type="range" id="sl-axis-pos" min="4" max="10" value="7" />
+          </div>
+
+          <div class="mfb-sec-lbl">Hazır Şekiller (Köşeleri Sürükle!)</div>
+          <div class="mfb-btn-grid" style="margin-bottom:10px">
+            <button class="mfb-btn active" data-shape="flag">Bayrak</button>
+            <button class="mfb-btn" data-shape="tri">Dik Üçgen</button>
+            <button class="mfb-btn" data-shape="lshape">L-Harfi</button>
+            <button class="mfb-btn" data-shape="arrow">Ok İşareti</button>
+          </div>
+
+          <div class="mfb-sec-lbl">Zemin &amp; Ölçüm Yardımcıları</div>
+          <label class="toggle-row">
+            <span>Dik Uzaklık Cetveli (90°)</span>
+            <input type="checkbox" id="chk-perp" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Köşe Etiketleri (A → A')</span>
+            <input type="checkbox" id="chk-labels" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Noktalı Kâğıt Modu</span>
+            <input type="checkbox" id="chk-dots" />
+          </label>
+        </div>
+
+        <!-- SEKME 2: GÖRÜNTÜYÜ ÇİZ -->
+        <div class="mfb-pane" id="pane-draw">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="mfb-badge" id="drw-lvl">Görev 1 / 5</span>
+            <span class="tabular" id="drw-prog" style="font-size:0.75rem;font-weight:800;color:var(--green)">0 / 3 köşe</span>
+          </div>
+          <p id="drw-prompt" style="font-size:0.81rem;line-height:1.45;margin:0 0 8px"></p>
+          <div class="draw-step-pill" id="drw-next-lbl">Sıradaki köşe: A' noktasını işaretle</div>
+          <div class="mfb-btn-grid" style="margin-bottom:8px">
+            <button class="mfb-btn" id="btn-drw-undo">↩ Geri Al</button>
+            <button class="mfb-btn" id="btn-drw-clear">✕ Temizle</button>
+          </div>
+          <div class="mfb-feedback" id="drw-fb"></div>
+          <div class="mfb-btn-grid">
+            <button class="mfb-btn primary" id="btn-drw-check">Kontrol Et</button>
+            <button class="mfb-btn blue" id="btn-drw-next">Sonraki Şekil →</button>
+          </div>
+        </div>
+
+        <!-- SEKME 3: SİMETRİ DOĞRUSUNU BUL (TERS PROBLEM) -->
+        <div class="mfb-pane" id="pane-axis">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="mfb-badge" id="ax-lvl">Bulmaca 1 / 5</span>
+            <span style="font-size:0.74rem;font-weight:800;color:var(--brand)">Ters Problem</span>
+          </div>
+          <p id="ax-prompt" style="font-size:0.81rem;line-height:1.46;margin:0 0 9px"></p>
+
+          <div class="mfb-sec-lbl">Tahmini Ayna Yönü</div>
+          <div class="mfb-btn-grid" style="margin-bottom:8px">
+            <button class="mfb-btn active" data-gaxis="v">Dikey (|)</button>
+            <button class="mfb-btn" data-gaxis="h">Yatay (—)</button>
+            <button class="mfb-btn" data-gaxis="d1">Eğik (/)</button>
+            <button class="mfb-btn" data-gaxis="d2">Eğik (\)</button>
+          </div>
+          <div class="mfb-slider-row" id="gaxis-pos-wrap">
+            <div class="mfb-slider-head">
+              <span>Ayna Çizgisini Kaydır</span>
+              <span id="val-gaxis-pos" class="tabular mfb-slider-val">Konum: 5</span>
+            </div>
+            <input type="range" id="sl-gaxis-pos" min="2" max="11" value="5" />
+          </div>
+
+          <div class="mfb-feedback" id="ax-fb"></div>
+          <div class="mfb-btn-grid">
+            <button class="mfb-btn primary" id="btn-ax-check">Aynayı Doğrula</button>
+            <button class="mfb-btn blue" id="btn-ax-next">Sonraki Bulmaca →</button>
+          </div>
+        </div>
+
+        <!-- SEKME 4: LGS / YAZILI ÖLÇME -->
+        <div class="mfb-pane" id="pane-quiz">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="mfb-badge" id="q-type">Görsel Yansıma</span>
+            <span class="tabular" id="q-streak" style="font-size:0.74rem;font-weight:800;color:var(--text-muted)">Seri: 0</span>
+          </div>
+          <p id="q-text" style="font-size:0.81rem;line-height:1.48;margin:0 0 8px"></p>
+          <div class="mfb-quiz-opts" id="q-opts"></div>
+          <div class="mfb-feedback" id="q-fb"></div>
+          <div class="mfb-btn-grid">
+            <button class="mfb-btn" id="btn-q-hint">İpucu</button>
+            <button class="mfb-btn blue" id="btn-q-next">Sonraki Soru →</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ORTA DİNAMİK KARELİ/NOKTALI AYNA SAHNESİ -->
+    <section class="mfb-stage" aria-label="Dinamik yansıma dönüşümü çalışma tahtası">
+      <div class="mfb-stage-hud">
+        <div class="mfb-hud-pill">
+          <span style="color:var(--blue)">● Şekil</span>
+          <span aria-hidden="true">|</span>
+          <span style="color:var(--brand)">┆ d Aynası</span>
+          <span aria-hidden="true">|</span>
+          <span style="color:var(--green)">● Görüntü</span>
+        </div>
+        <div class="mfb-hud-pill" id="hud-mode-hint">Köşeleri tut ve sürükle!</div>
+      </div>
+      <div class="board-wrap">
+        <svg id="mirror-svg" viewBox="0 0 700 600" role="img" aria-label="Kareli kâğıt üzerinde şekil ve yansıma görüntüsü"></svg>
+      </div>
+    </section>
+
+    <!-- SAĞ PANEL: EŞLİK & UZAKLIK TABLOSU -->
+    <aside class="mfb-panel" id="right-panel">
+      <div class="mfb-panel-head">
+        <h2 class="mfb-panel-title">Yansıma Özellikleri</h2>
+        <button class="mfb-btn" id="btn-hide-ans" style="padding:4px 8px;font-size:0.72rem" aria-pressed="false">👁️ Gizle</button>
+      </div>
+      <div class="mfb-panel-body" id="right-ans-wrap">
+        <div class="mfb-sec-lbl">Köşelerin Aynaya Dik Uzaklığı</div>
+        <div class="prop-list" id="dist-table"></div>
+
+        <div class="mfb-sec-lbl" style="margin-top:13px">Değişen ve Korunan Özellikler</div>
+        <div class="prop-list">
+          <div class="prop-row"><span>Biçim ve Boyut</span><span class="prop-badge-ok">✓ Korunur (Eş)</span></div>
+          <div class="prop-row"><span>Kenar &amp; Açı Ölçüleri</span><span class="prop-badge-ok">✓ Korunur</span></div>
+          <div class="prop-row"><span>Aynaya Dik Uzaklık</span><span class="prop-badge-ok">✓ Eşit (90°)</span></div>
+          <div class="prop-row"><span>Şekil Yönü</span><span class="prop-badge-flip">⇄ Tersine Döner</span></div>
+        </div>
+
+        <div class="rule-card">
+          <strong>MAT.7.3.1 Çıkarımı:</strong> Yansıma dönüşümünde şekil ile görüntüsü <strong>eştir</strong>; her köşe ile görüntüsünü birleştiren doğru parçası simetri doğrusuna <strong>dik</strong> ve <strong>eşit uzaklıktadır</strong>.
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="cekirdek/mfb-kabuk.js?v=20261211-1"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const shell = MFBAtolye.initShell({
+        kod: 'MAT.7.3.1',
+        baslik: 'Yansıma Dönüşümü & Ayna Katlama',
+        karsilama: 'Mavi şeklin köşelerini sürükle veya "Katla & Kanıtla" düğmesine bas! Her köşenin simetri doğrusuna dik ve eşit uzaklıkta olduğunu göreceksin.',
+        sekmeler: [
+          { id: 'explore', ikon: '🔬', ad: 'Keşfet & Katla' },
+          { id: 'draw',    ikon: '🛠️', ad: 'Görüntüyü Çiz' },
+          { id: 'axis',    ikon: '🧩', ad: 'Aynayı Bul' },
+          { id: 'quiz',    ikon: '🎯', ad: 'LGS / Yazılı' }
+        ],
+        pufNoktalar: [
+          'Yansımada şekil kaydırılmaz (ötelenmez), ayna karşısındaki elin gibi yönü tersine döner!',
+          'Bir köşenin görüntüsünü bulmak için o köşeden simetri doğrusuna DİK git, kaç birim gittin ise karşıya aynı kadar ilerle.',
+          'Eğik (45°) aynada dik gitmek demek, kare köşegenleri boyunca çapraz ilerlemek demektir!',
+          'Simetri doğrusunun tam üzerinde bulunan bir köşe yansıma sonucunda yer değiştirmez (kendisiyle çakışır).',
+          'Şekil ile görüntüsü arasında kalan en kısa uzaklık, şeklin aynaya uzaklığının tam 2 katıdır!'
+        ],
+        onTab: handleTabSwitch,
+        onTheme: () => renderBoard()
+      });
+
+      // =====================================================================
+      // GEOMETRİ & KARELİ/NOKTALI KÂĞIT MOTORU
+      // =====================================================================
+      const COLS = 14, ROWS = 12, CELL = 44, MX = 42, MY = 36;
+      const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+      const svg = document.getElementById('mirror-svg');
+      const NS = 'http://www.w3.org/2000/svg';
+
+      const gx = (x) => MX + x * CELL;
+      const gy = (y) => MY + y * CELL;
+
+      const PRESETS = {
+        flag:   [[2, 3], [5, 3], [5, 6], [3, 6], [3, 9], [2, 9]],
+        tri:    [[2, 3], [6, 8], [2, 8]],
+        lshape: [[2, 3], [4, 3], [4, 7], [6, 7], [6, 9], [2, 9]],
+        arrow:  [[2, 5], [4, 5], [4, 3], [6, 6], [4, 9], [4, 7], [2, 7]]
+      };
+
+      const S = {
+        mode: 'explore', // explore | draw | axis | quiz
+        axisType: 'v',   // v | h | d1 (x+y=13, '/') | d2 (x-y=1, '\')
+        axisPos: 7,      // v: x=axisPos, h: y=axisPos
+        pts: PRESETS.flag.map((p) => [...p]),
+        foldDeg: 0,
+        folding: false,
+        showPerp: true,
+        showLabels: true,
+        dotPaper: false,
+        hideAns: false,
+        showReflection: true,
+        showMirrorLine: true,
+        userPts: [],     // draw modu kullanıcının tıkladığı noktalar
+        dragIdx: -1,
+        // axis bulmaca modu
+        axTargetType: 'v',
+        axTargetPos: 7,
+        axGuessType: 'v',
+        axGuessPos: 5,
+        // quiz özel görünüm
+        quizExtraPoly: null
+      };
+
+      function reflectPoint(p, type = S.axisType, pos = S.axisPos) {
+        const [x, y] = p;
+        if (type === 'v') return [2 * pos - x, y];
+        if (type === 'h') return [x, 2 * pos - y];
+        if (type === 'd1') return [13 - y, 13 - x]; // x + y = 13 (45° /)
+        return [y + 1, x - 1];                       // x - y = 1  (45° \)
+      }
+
+      function footPoint(p, type = S.axisType, pos = S.axisPos) {
+        const r = reflectPoint(p, type, pos);
+        return [(p[0] + r[0]) / 2, (p[1] + r[1]) / 2];
+      }
+
+      function distLabel(p, type = S.axisType, pos = S.axisPos) {
+        const [x, y] = p;
+        if (type === 'v') return `${Math.abs(pos - x)} br`;
+        if (type === 'h') return `${Math.abs(pos - y)} br`;
+        if (type === 'd1') {
+          const d = Math.abs(x + y - 13) / 2;
+          return `${Number.isInteger(d) ? d : d.toFixed(1).replace('.', ',')} köşegen`;
+        }
+        const d = Math.abs(x - y - 1) / 2;
+        return `${Number.isInteger(d) ? d : d.toFixed(1).replace('.', ',')} köşegen`;
+      }
+
+      function mirrorEndpoints(type, pos) {
+        if (type === 'v') return [[pos, 0], [pos, ROWS]];
+        if (type === 'h') return [[0, pos], [COLS, pos]];
+        if (type === 'd1') return [[1, 12], [13, 0]]; // x + y = 13
+        return [[1, 0], [13, 12]];                     // x - y = 1
+      }
+
+      function el(tag, attrs = {}, parent = null) {
+        const node = document.createElementNS(NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        if (parent) parent.appendChild(node);
+        return node;
+      }
+
+      function renderBoard() {
+        svg.innerHTML = '';
+
+        // 1. Zemin (Kareli veya Noktalı)
+        const bgGroup = el('g', {}, svg);
+        if (!S.dotPaper) {
+          for (let i = 0; i <= COLS; i++) {
+            el('line', {
+              x1: gx(i), y1: gy(0), x2: gx(i), y2: gy(ROWS),
+              class: i % 2 === 0 ? 'grid-major' : 'grid-line'
+            }, bgGroup);
+          }
+          for (let j = 0; j <= ROWS; j++) {
+            el('line', {
+              x1: gx(0), y1: gy(j), x2: gx(COLS), y2: gy(j),
+              class: j % 2 === 0 ? 'grid-major' : 'grid-line'
+            }, bgGroup);
+          }
+        } else {
+          for (let i = 0; i <= COLS; i++) {
+            for (let j = 0; j <= ROWS; j++) {
+              el('circle', { cx: gx(i), cy: gy(j), r: 2.3, class: 'grid-dot' }, bgGroup);
+            }
+          }
+        }
+
+        const activeType = S.mode === 'axis' ? S.axTargetType : S.axisType;
+        const activePos  = S.mode === 'axis' ? S.axTargetPos  : S.axisPos;
+        const refPts = S.pts.map((p) => reflectPoint(p, activeType, activePos));
+
+        // 2. Dik uzaklık çizgileri ve 90° işareti (explore modunda veya katlama sırasında)
+        const perpGroup = el('g', {}, svg);
+        const showPerpNow = S.showPerp && S.mode === 'explore';
+        if (showPerpNow) {
+          const usedLines = new Set();
+          let badgedCount = 0;
+          S.pts.forEach((p, idx) => {
+            const r = refPts[idx];
+            const m = footPoint(p, activeType, activePos);
+            if (Math.hypot(r[0] - p[0], r[1] - p[1]) < 0.01) return;
+            el('line', { x1: gx(p[0]), y1: gy(p[1]), x2: gx(r[0]), y2: gy(r[1]), class: 'perp-line' }, perpGroup);
+
+            // 90° dik açı sembolü
+            const vx = p[0] - m[0], vy = p[1] - m[1];
+            const len = Math.hypot(vx, vy);
+            if (len > 0.4) {
+              const ux = (vx / len) * 9, uy = (vy / len) * 9;
+              const tx = -uy, ty = ux;
+              const mx = gx(m[0]), my = gy(m[1]);
+              el('path', {
+                d: `M ${mx + ux} ${my + uy} L ${mx + ux + tx} ${my + uy + ty} L ${mx + tx} ${my + ty}`,
+                class: 'right-mark'
+              }, perpGroup);
+            }
+
+            // Aynı hat üzerinde çakışmayan en fazla 2 köşeye temiz mesafe rozeti
+            const lineKey = activeType === 'v' ? `y${p[1]}` : activeType === 'h' ? `x${p[0]}` : `d${Math.round(m[0] * 2)}_${Math.round(m[1] * 2)}`;
+            // Varsa bu köşeden daha yakın başka bir köşe aynı hatta mı?
+            const sameLineCloser = S.pts.some((q, j) => {
+              if (j === idx) return false;
+              const qm = footPoint(q, activeType, activePos);
+              const qKey = activeType === 'v' ? `y${q[1]}` : activeType === 'h' ? `x${q[0]}` : `d${Math.round(qm[0] * 2)}_${Math.round(qm[1] * 2)}`;
+              return qKey === lineKey && Math.hypot(q[0] - qm[0], q[1] - qm[1]) < len;
+            });
+            if (!usedLines.has(lineKey) && !sameLineCloser && badgedCount < 2) {
+              usedLines.add(lineKey);
+              badgedCount++;
+              const lbl = distLabel(p, activeType, activePos);
+              const offY = activeType === 'v' ? -15 : 0;
+              const offX = activeType === 'h' ? 22 : 0;
+              const q1x = gx((p[0] + m[0]) / 2) + offX, q1y = gy((p[1] + m[1]) / 2) + offY;
+              const q2x = gx((r[0] + m[0]) / 2) + offX, q2y = gy((r[1] + m[1]) / 2) + offY;
+              [ [q1x, q1y], [q2x, q2y] ].forEach(([cx, cy]) => {
+                const g = el('g', { class: 'dist-pill' }, perpGroup);
+                const w = lbl.length * 6.4 + 12;
+                el('rect', { x: cx - w / 2, y: cy - 10, width: w, height: 18, rx: 5 }, g);
+                const t = el('text', { x: cx, y: cy + 3, 'text-anchor': 'middle' }, g);
+                t.textContent = lbl;
+              });
+            }
+          });
+        }
+
+        // 3. Simetri doğrusu (d)
+        if (S.showMirrorLine) {
+          const lineType = S.mode === 'axis' ? S.axGuessType : S.axisType;
+          const linePos  = S.mode === 'axis' ? S.axGuessPos  : S.axisPos;
+          const [e1, e2] = mirrorEndpoints(lineType, linePos);
+          el('line', { x1: gx(e1[0]), y1: gy(e1[1]), x2: gx(e2[0]), y2: gy(e2[1]), class: 'mirror-line' }, svg);
+          const badge = el('g', {}, svg);
+          const bx = gx(e1[0]) + (lineType === 'h' ? 18 : 14);
+          const by = gy(e1[1]) + (lineType === 'h' ? -10 : 18);
+          el('rect', { x: bx - 12, y: by - 11, width: 24, height: 20, rx: 6, fill: '#c85a17' }, badge);
+          const bt = el('text', { x: bx, y: by + 3, 'text-anchor': 'middle', fill: '#ffffff', 'font-size': 12, 'font-weight': 800 }, badge);
+          bt.textContent = 'd';
+        }
+
+        // 4. Orijinal Şekil (Mavi)
+        const polyPts = (arr) => arr.map((p) => `${gx(p[0])},${gy(p[1])}`).join(' ');
+        el('polygon', { points: polyPts(S.pts), class: 'orig-poly' }, svg);
+
+        // 5. Gerçek Yansıma Görüntüsü (Yeşil)
+        if (S.showReflection) {
+          el('polygon', { points: polyPts(refPts), class: 'refl-poly' }, svg);
+        } else if (S.quizExtraPoly) {
+          el('polygon', { points: polyPts(S.quizExtraPoly), class: 'refl-poly' }, svg);
+        }
+
+        // 6. Canlı Katlama Görüntüsü (0° < foldDeg <= 180°)
+        if (S.foldDeg > 0 && (S.mode === 'explore' || S.mode === 'draw' || S.mode === 'axis')) {
+          const rad = (S.foldDeg * Math.PI) / 180;
+          const c = Math.cos(rad);
+          const lift = Math.sin(rad) * 14; // görsel 3B kalkma hissi
+          const folded = S.pts.map((p) => {
+            const m = footPoint(p, activeType, activePos);
+            const fx = gx(m[0] + (p[0] - m[0]) * c);
+            const fy = gy(m[1] + (p[1] - m[1]) * c) - lift * 0.4;
+            return `${fx.toFixed(1)},${fy.toFixed(1)}`;
+          });
+          el('polygon', { points: folded.join(' '), class: 'fold-poly' }, svg);
+        }
+
+        // 7. Çizim Modu: Kullanıcının işaretlediği noktalar ve çokgen
+        if (S.mode === 'draw') {
+          if (S.userPts.length >= 2) {
+            el('polyline', {
+              points: polyPts(S.userPts) + (S.userPts.length === S.pts.length ? ` ${gx(S.userPts[0][0])},${gy(S.userPts[0][1])}` : ''),
+              class: 'user-poly'
+            }, svg);
+          }
+          // Sıradaki orijinal köşeyi vurgula
+          const nextIdx = S.userPts.length;
+          if (nextIdx < S.pts.length) {
+            const np = S.pts[nextIdx];
+            el('circle', { cx: gx(np[0]), cy: gy(np[1]), r: 12, fill: 'none', stroke: '#d99516', 'stroke-width': 2.5, 'stroke-dasharray': '4 3' }, svg);
+          }
+          S.userPts.forEach((p, idx) => {
+            el('circle', { cx: gx(p[0]), cy: gy(p[1]), r: 6.5, fill: '#d99516', stroke: '#ffffff', 'stroke-width': 2 }, svg);
+            const t = el('text', { x: gx(p[0]) + 10, y: gy(p[1]) - 8, class: 'v-label', fill: '#b57b10' }, svg);
+            t.textContent = `${LETTERS[idx]}'`;
+          });
+          // Tıklanabilir ızgara düğümleri
+          const hitGroup = el('g', {}, svg);
+          for (let i = 0; i <= COLS; i++) {
+            for (let j = 0; j <= ROWS; j++) {
+              const c = el('circle', { cx: gx(i), cy: gy(j), r: 11, class: 'hit-pt' }, hitGroup);
+              c.addEventListener('click', () => handleDrawClick(i, j));
+            }
+          }
+        }
+
+        // 8. Köşe noktaları ve harf etiketleri (merkezden dışa iterek sıfır çakışma)
+        const centroid = (arr) => {
+          const sx = arr.reduce((a, p) => a + p[0], 0) / Math.max(arr.length, 1);
+          const sy = arr.reduce((a, p) => a + p[1], 0) / Math.max(arr.length, 1);
+          return [sx, sy];
+        };
+        const cOrig = centroid(S.pts);
+        const cRef  = centroid(refPts);
+
+        S.pts.forEach((p, idx) => {
+          const isDrag = S.mode === 'explore';
+          const c = el('circle', {
+            cx: gx(p[0]), cy: gy(p[1]), r: isDrag ? 6.8 : 5.2,
+            fill: '#1d70d4', stroke: '#ffffff', 'stroke-width': 2,
+            class: isDrag ? 'vertex-handle' : ''
+          }, svg);
+          if (isDrag) {
+            c.addEventListener('pointerdown', (e) => {
+              S.dragIdx = idx;
+              svg.setPointerCapture(e.pointerId);
+            });
+          }
+          if (S.showLabels && S.mode !== 'quiz') {
+            let dx = p[0] - cOrig[0], dy = p[1] - cOrig[1];
+            const d = Math.hypot(dx, dy) || 1;
+            const lx = gx(p[0]) + (dx / d) * 18;
+            const ly = gy(p[1]) + (dy / d) * 18 + 4;
+            const t = el('text', { x: lx, y: ly, 'text-anchor': 'middle', class: 'v-label', fill: '#1d70d4' }, svg);
+            t.textContent = LETTERS[idx] || '';
+          }
+        });
+
+        if (S.showReflection) {
+          refPts.forEach((r, idx) => {
+            el('circle', { cx: gx(r[0]), cy: gy(r[1]), r: 5.5, fill: '#118a61', stroke: '#ffffff', 'stroke-width': 2 }, svg);
+            if (S.showLabels && S.mode !== 'quiz') {
+              let dx = r[0] - cRef[0], dy = r[1] - cRef[1];
+              const d = Math.hypot(dx, dy) || 1;
+              const lx = gx(r[0]) + (dx / d) * 18;
+              const ly = gy(r[1]) + (dy / d) * 18 + 4;
+              const t = el('text', { x: lx, y: ly, 'text-anchor': 'middle', class: 'v-label', fill: '#118a61' }, svg);
+              t.textContent = `${LETTERS[idx]}'`;
+            }
+          });
+        }
+
+        updateRightTable(activeType, activePos);
+      }
+
+      function updateRightTable(type, pos) {
+        const tbl = document.getElementById('dist-table');
+        tbl.innerHTML = '';
+        S.pts.slice(0, 6).forEach((p, i) => {
+          const d = distLabel(p, type, pos);
+          const row = document.createElement('div');
+          row.className = 'prop-row';
+          row.innerHTML = `<span><strong style="color:var(--blue)">${LETTERS[i]}</strong> ↔ d ↔ <strong style="color:var(--green)">${LETTERS[i]}'</strong></span><span class="tabular ans-val">${d} = ${d}</span>`;
+          tbl.appendChild(row);
+        });
+      }
+
+      // Sürükleme olayları
+      svg.addEventListener('pointermove', (e) => {
+        if (S.dragIdx < 0 || S.mode !== 'explore') return;
+        const rect = svg.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * 700;
+        const sy = ((e.clientY - rect.top) / rect.height) * 600;
+        const ix = Math.max(0, Math.min(COLS, Math.round((sx - MX) / CELL)));
+        const iy = Math.max(0, Math.min(ROWS, Math.round((sy - MY) / CELL)));
+        if (S.pts[S.dragIdx][0] !== ix || S.pts[S.dragIdx][1] !== iy) {
+          S.pts[S.dragIdx] = [ix, iy];
+          renderBoard();
+        }
+      });
+      const endDrag = () => { S.dragIdx = -1; };
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
+
+      // Tahta Gizle / Göster
+      function setHideAns(flag) {
+        S.hideAns = flag;
+        document.getElementById('right-ans-wrap').classList.toggle('hidden-ans', flag);
+        const btn = document.getElementById('btn-hide-ans');
+        btn.setAttribute('aria-pressed', flag ? 'true' : 'false');
+        btn.textContent = flag ? '👁️ Göster' : '👁️ Gizle';
+      }
+      document.getElementById('btn-hide-ans').addEventListener('click', () => {
+        setHideAns(!S.hideAns);
+        shell.playSound('click');
+      });
+
+      // =====================================================================
+      // SEKME 1 KONTROLLERİ (KEŞFET & KATLA)
+      // =====================================================================
+      const slFold = document.getElementById('sl-fold');
+      const valFold = document.getElementById('val-fold');
+      slFold.addEventListener('input', () => {
+        S.folding = false;
+        S.foldDeg = +slFold.value;
+        valFold.textContent = `${S.foldDeg}°`;
+        renderBoard();
+      });
+
+      document.getElementById('btn-fold-play').addEventListener('click', () => {
+        S.foldDeg = S.foldDeg >= 178 ? 0 : S.foldDeg;
+        S.folding = true;
+        shell.playSound('click');
+        shell.setMascot('anlatim', 'Kâğıt d simetri doğrusu boyunca katlanıyor... Bak, şekil ile görüntü tam üst üste çakıştı!');
+      });
+      document.getElementById('btn-fold-reset').addEventListener('click', () => {
+        S.folding = false;
+        S.foldDeg = 0;
+        slFold.value = 0;
+        valFold.textContent = '0°';
+        renderBoard();
+        shell.playSound('click');
+      });
+
+      document.querySelectorAll('[data-axis]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          S.axisType = btn.dataset.axis;
+          S.foldDeg = 0; slFold.value = 0; valFold.textContent = '0°';
+          document.querySelectorAll('[data-axis]').forEach((b) => b.classList.toggle('active', b === btn));
+          const posWrap = document.getElementById('axis-pos-wrap');
+          const slPos = document.getElementById('sl-axis-pos');
+          if (S.axisType === 'v') {
+            posWrap.hidden = false; slPos.min = 4; slPos.max = 10; S.axisPos = 7; slPos.value = 7;
+            document.getElementById('val-axis-pos').textContent = 'x = 7';
+            S.pts = PRESETS.flag.map((p) => [...p]);
+          } else if (S.axisType === 'h') {
+            posWrap.hidden = false; slPos.min = 3; slPos.max = 9; S.axisPos = 6; slPos.value = 6;
+            document.getElementById('val-axis-pos').textContent = 'y = 6';
+            S.pts = [[4, 1], [8, 1], [8, 3], [6, 3], [6, 5], [4, 5]];
+          } else if (S.axisType === 'd1') {
+            posWrap.hidden = true;
+            S.pts = [[2, 2], [5, 2], [2, 6]];
+          } else {
+            posWrap.hidden = true;
+            S.pts = [[3, 6], [6, 9], [3, 10]];
+          }
+          renderBoard();
+          shell.playSound('click');
+          shell.setMascot('buyutec', S.axisType.startsWith('d')
+            ? '45° eğik aynada her köşeden kare köşegenleri boyunca çapraz ve eşit mesafede karşıya geçilir!'
+            : 'Simetri doğrusunun yönünü değiştirdim; şimdi şekli katlayarak eşliği gözlemle.');
+        });
+      });
+
+      document.getElementById('sl-axis-pos').addEventListener('input', (e) => {
+        S.axisPos = +e.target.value;
+        document.getElementById('val-axis-pos').textContent = S.axisType === 'v' ? `x = ${S.axisPos}` : `y = ${S.axisPos}`;
+        renderBoard();
+      });
+
+      document.querySelectorAll('[data-shape]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-shape]').forEach((b) => b.classList.toggle('active', b === btn));
+          S.pts = PRESETS[btn.dataset.shape].map((p) => [...p]);
+          S.foldDeg = 0; slFold.value = 0; valFold.textContent = '0°';
+          if (S.axisType === 'h') { S.axisType = 'v'; S.axisPos = 7; }
+          renderBoard();
+          shell.playSound('click');
+        });
+      });
+
+      document.getElementById('chk-perp').addEventListener('change', (e) => { S.showPerp = e.target.checked; renderBoard(); });
+      document.getElementById('chk-labels').addEventListener('change', (e) => { S.showLabels = e.target.checked; renderBoard(); });
+      document.getElementById('chk-dots').addEventListener('change', (e) => { S.dotPaper = e.target.checked; renderBoard(); shell.playSound('click'); });
+
+      // =====================================================================
+      // SEKME 2: GÖRÜNTÜYÜ ÇİZ GÖREVLERİ (5 AŞAMA)
+      // =====================================================================
+      const DRAW_TASKS = [
+        {
+          prompt: 'Mavi üçgenin dikey d doğrusuna göre yansımasını çiz: A, B ve C köşelerinin karşılıklarını sırayla işaretle.',
+          axisType: 'v', axisPos: 7,
+          pts: [[3, 3], [6, 7], [2, 8]]
+        },
+        {
+          prompt: 'Mavi üçgenin yatay d doğrusuna göre yansımasını oluştur: her köşenin d doğrusuna dik uzaklığını say!',
+          axisType: 'h', axisPos: 6,
+          pts: [[4, 2], [9, 2], [7, 5]]
+        },
+        {
+          prompt: 'Dört köşeli bayrağın dikey d doğrusuna göre yansımasını çiz. Köşelerden biri aynaya çok yakın, dikkat et!',
+          axisType: 'v', axisPos: 7,
+          pts: [[3, 3], [6, 3], [5, 8], [3, 8]]
+        },
+        {
+          prompt: 'Eğik 45° (/) simetri doğrusuna göre üçgenin görüntüsünü çiz! Her köşeden çapraz (kare köşegeni) sayarak karşıya geç.',
+          axisType: 'd1', axisPos: 7,
+          pts: [[2, 3], [5, 3], [2, 7]]
+        },
+        {
+          prompt: 'Ustalık görevi: B ve C köşeleri simetri doğrusunun tam üzerinde! Ayna üzerindeki köşelerin yer değiştirmediğini unutmadan yansımayı çiz.',
+          axisType: 'v', axisPos: 7,
+          pts: [[3, 4], [7, 2], [7, 8], [4, 9]]
+        }
+      ];
+
+      let drwIdx = 0;
+      function loadDrawTask(idx) {
+        drwIdx = idx % DRAW_TASKS.length;
+        const t = DRAW_TASKS[drwIdx];
+        S.mode = 'draw';
+        S.axisType = t.axisType;
+        S.axisPos = t.axisPos;
+        S.pts = t.pts.map((p) => [...p]);
+        S.userPts = [];
+        S.showReflection = false;
+        S.showMirrorLine = true;
+        S.foldDeg = 0;
+        S.quizExtraPoly = null;
+        setHideAns(true);
+
+        document.getElementById('drw-lvl').textContent = `Görev ${drwIdx + 1} / ${DRAW_TASKS.length}`;
+        document.getElementById('drw-prompt').textContent = t.prompt;
+        document.getElementById('drw-fb').className = 'mfb-feedback';
+        document.getElementById('drw-fb').textContent = '';
+        document.getElementById('hud-mode-hint').textContent = 'Izgara noktalarına tıkla!';
+        updateDrawPrompt();
+        renderBoard();
+        shell.setMascot('ogretmen', `Görev ${drwIdx + 1}: Önce A köşesinden aynaya dik git ve aynı mesafede A' noktasını işaretle!`);
+      }
+
+      function updateDrawPrompt() {
+        const n = S.userPts.length, tot = S.pts.length;
+        document.getElementById('drw-prog').textContent = `${n} / ${tot} köşe`;
+        const elLbl = document.getElementById('drw-next-lbl');
+        if (n < tot) elLbl.textContent = `Sıradaki köşe: ${LETTERS[n]} köşesinin görüntüsü ${LETTERS[n]}' noktasını tıkla`;
+        else elLbl.textContent = 'Tüm köşeler işaretlendi! "Kontrol Et" düğmesine bas.';
+      }
+
+      function handleDrawClick(ix, iy) {
+        if (S.mode !== 'draw' || S.userPts.length >= S.pts.length) return;
+        S.userPts.push([ix, iy]);
+        shell.playSound('add');
+        updateDrawPrompt();
+        renderBoard();
+      }
+
+      document.getElementById('btn-drw-undo').addEventListener('click', () => {
+        if (!S.userPts.length) return;
+        S.userPts.pop();
+        shell.playSound('click');
+        updateDrawPrompt();
+        renderBoard();
+      });
+      document.getElementById('btn-drw-clear').addEventListener('click', () => {
+        S.userPts = [];
+        S.showReflection = false;
+        S.foldDeg = 0;
+        document.getElementById('drw-fb').className = 'mfb-feedback';
+        document.getElementById('drw-fb').textContent = '';
+        shell.playSound('click');
+        updateDrawPrompt();
+        renderBoard();
+      });
+
+      document.getElementById('btn-drw-check').addEventListener('click', () => {
+        const fb = document.getElementById('drw-fb');
+        if (S.userPts.length < S.pts.length) {
+          fb.className = 'mfb-feedback info';
+          fb.textContent = `Önce tüm ${S.pts.length} köşeyi işaretle (${S.pts.length - S.userPts.length} köşe kaldı).`;
+          return;
+        }
+        const expected = S.pts.map((p) => reflectPoint(p));
+        // Sıralı veya küme olarak kontrol (köşe eşleşmesi)
+        const exactMatch = expected.every((ep, i) => S.userPts[i][0] === ep[0] && S.userPts[i][1] === ep[1]);
+        const setMatch = expected.every((ep) => S.userPts.some((up) => up[0] === ep[0] && up[1] === ep[1]));
+        if (exactMatch || setMatch) {
+          S.showReflection = true;
+          S.folding = true;
+          S.foldDeg = 0;
+          fb.className = 'mfb-feedback ok';
+          fb.textContent = '✓ Kusursuz! Çizdiğin tüm köşeler gerçek yansıma görüntüsüyle tam çakıştı! (+25 puan)';
+          shell.addScore(25, true);
+          shell.playSound('win');
+          shell.fireConfetti();
+          shell.setMascot('basari', 'Harikasın! Kâğıdı katlayarak görüntünün doğruluğunu canlı olarak kanıtlıyorum.');
+          renderBoard();
+        } else {
+          const wrongIdx = expected.findIndex((ep, i) => S.userPts[i][0] !== ep[0] || S.userPts[i][1] !== ep[1]);
+          fb.className = 'mfb-feedback err';
+          fb.textContent = `✕ ${LETTERS[wrongIdx]}' köşesinin konumu hatalı. ${LETTERS[wrongIdx]} köşesinden d doğrusuna dik uzaklığı yeniden say!`;
+          shell.playSound('wrong');
+          shell.setMascot('pufnokta', `${LETTERS[wrongIdx]} köşesinin aynaya uzaklığı ${distLabel(S.pts[wrongIdx])}. Karşı tarafta tam o kadar ilerle!`);
+        }
+      });
+      document.getElementById('btn-drw-next').addEventListener('click', () => loadDrawTask(drwIdx + 1));
+
+      // =====================================================================
+      // SEKME 3: SİMETRİ DOĞRUSUNU BUL (TERS PROBLEM)
+      // =====================================================================
+      const AXIS_PUZZLES = [
+        { prompt: 'Mavi şekil ile yeşil görüntüsü verilmiş. Bu iki şekli birbirine yansıtan simetri doğrusunu doğru konuma yerleştir!', type: 'v', pos: 7, pts: [[2, 3], [5, 3], [5, 7], [2, 8]] },
+        { prompt: 'Bu kez ayna yatayda bir yerde! Aynanın yönünü seçip doğru satıra kaydır.', type: 'h', pos: 6, pts: [[3, 2], [9, 2], [7, 5], [4, 4]] },
+        { prompt: 'Dikkat! Simetri doğrusu bu sefer tahtanın tam ortasında değil. Köşelerin tam ortasını (orta noktayı) bul!', type: 'v', pos: 8, pts: [[4, 3], [6, 3], [7, 7], [4, 8]] },
+        { prompt: 'Şeklin yönü hem yatay hem dikey değişmiş görünüyor. Eğik 45° aynaları dene!', type: 'd1', pos: 7, pts: [[2, 2], [5, 2], [2, 6]] },
+        { prompt: 'Son bulmaca: İki eş şekil arasındaki gizli simetri doğrusunu tespit et!', type: 'd2', pos: 7, pts: [[3, 6], [6, 8], [3, 10]] }
+      ];
+
+      let axIdx = 0;
+      function loadAxisPuzzle(idx) {
+        axIdx = idx % AXIS_PUZZLES.length;
+        const p = AXIS_PUZZLES[axIdx];
+        S.mode = 'axis';
+        S.axTargetType = p.type;
+        S.axTargetPos = p.pos;
+        S.axGuessType = 'v';
+        S.axGuessPos = 4;
+        S.pts = p.pts.map((pt) => [...pt]);
+        S.showReflection = true;
+        S.showMirrorLine = true;
+        S.foldDeg = 0;
+        S.quizExtraPoly = null;
+        setHideAns(true);
+
+        document.getElementById('ax-lvl').textContent = `Bulmaca ${axIdx + 1} / ${AXIS_PUZZLES.length}`;
+        document.getElementById('ax-prompt').textContent = p.prompt;
+        document.getElementById('ax-fb').className = 'mfb-feedback';
+        document.getElementById('ax-fb').textContent = '';
+        document.getElementById('hud-mode-hint').textContent = 'Simetri doğrusunu hizala!';
+        document.querySelectorAll('[data-gaxis]').forEach((b) => b.classList.toggle('active', b.dataset.gaxis === 'v'));
+        document.getElementById('gaxis-pos-wrap').hidden = false;
+        document.getElementById('sl-gaxis-pos').value = 4;
+        document.getElementById('val-gaxis-pos').textContent = 'x = 4';
+        renderBoard();
+        shell.setMascot('buyutec', 'A ve A\' köşelerinin tam orta noktasını bul: simetri doğrusu o orta noktadan ve dik geçer!');
+      }
+
+      document.querySelectorAll('[data-gaxis]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          S.axGuessType = btn.dataset.gaxis;
+          document.querySelectorAll('[data-gaxis]').forEach((b) => b.classList.toggle('active', b === btn));
+          const wrap = document.getElementById('gaxis-pos-wrap');
+          const sl = document.getElementById('sl-gaxis-pos');
+          if (S.axGuessType === 'v') {
+            wrap.hidden = false; sl.min = 3; sl.max = 11; S.axGuessPos = 5; sl.value = 5;
+            document.getElementById('val-gaxis-pos').textContent = 'x = 5';
+          } else if (S.axGuessType === 'h') {
+            wrap.hidden = false; sl.min = 3; sl.max = 9; S.axGuessPos = 5; sl.value = 5;
+            document.getElementById('val-gaxis-pos').textContent = 'y = 5';
+          } else {
+            wrap.hidden = true;
+          }
+          renderBoard();
+          shell.playSound('click');
+        });
+      });
+
+      document.getElementById('sl-gaxis-pos').addEventListener('input', (e) => {
+        S.axGuessPos = +e.target.value;
+        document.getElementById('val-gaxis-pos').textContent = S.axGuessType === 'v' ? `x = ${S.axGuessPos}` : `y = ${S.axGuessPos}`;
+        renderBoard();
+      });
+
+      document.getElementById('btn-ax-check').addEventListener('click', () => {
+        const okType = S.axGuessType === S.axTargetType;
+        const okPos = S.axTargetType.startsWith('d') || S.axGuessPos === S.axTargetPos;
+        const fb = document.getElementById('ax-fb');
+        if (okType && okPos) {
+          S.folding = true; S.foldDeg = 0;
+          fb.className = 'mfb-feedback ok';
+          fb.textContent = '✓ Doğru simetri doğrusu! Katlama kanıtı çakışmayı doğruluyor! (+25 puan)';
+          shell.addScore(25, true);
+          shell.playSound('win');
+          shell.fireConfetti();
+          shell.setMascot('basari', 'Mükemmel gözlem! Aynayı tam orta dikme çizgisine yerleştirdin.');
+        } else {
+          fb.className = 'mfb-feedback err';
+          fb.textContent = !okType
+            ? '✕ Aynanın yönü farklı olmalı. Mavi şekil ile yeşil görüntünün konumlarına tekrar bak!'
+            : '✕ Yön doğru ama aynanın konumu tam ortada değil. Bir köşe ile görüntüsünün orta noktasını say!';
+          shell.playSound('wrong');
+          shell.setMascot('pufnokta', 'İpucu: A ve A\' noktaları arasındaki birim kareleri sayıp tam ikiye böl!');
+        }
+      });
+      document.getElementById('btn-ax-next').addEventListener('click', () => loadAxisPuzzle(axIdx + 1));
+
+      // =====================================================================
+      // SEKME 4: LGS / YAZILI ÖLÇME (4-SVG ŞIKLI + ÇOK ADIMLI)
+      // =====================================================================
+      function miniReflectSVG(polyA, polyB, axis = 'v') {
+        const line = axis === 'v'
+          ? '<line x1="50" y1="6" x2="50" y2="74" stroke="#c85a17" stroke-width="2" stroke-dasharray="4 3"/>'
+          : '<line x1="14" y1="76" x2="86" y2="4" stroke="#c85a17" stroke-width="2" stroke-dasharray="4 3"/>';
+        return `<svg viewBox="0 0 100 80" aria-hidden="true">
+          <rect x="4" y="4" width="92" height="72" rx="6" fill="var(--surface-solid)" stroke="var(--border)"/>
+          ${line}
+          <polygon points="${polyA}" fill="rgba(29,112,212,0.28)" stroke="#1d70d4" stroke-width="2" stroke-linejoin="round"/>
+          <polygon points="${polyB}" fill="rgba(17,138,97,0.28)" stroke="#118a61" stroke-width="2" stroke-linejoin="round"/>
+        </svg>`;
+      }
+
+      const QUIZ_POOL = [
+        {
+          type: '4-SVG Yansıma Seçimi',
+          setup: () => {
+            S.axisType = 'v'; S.axisPos = 7; S.showMirrorLine = true; S.showReflection = false; S.quizExtraPoly = null;
+            S.pts = [[2, 3], [5, 3], [5, 5], [3, 5], [3, 9], [2, 9]];
+          },
+          q: 'Tahtada verilen mavi bayrak şeklinin dikey d doğrusuna göre yansıma görüntüsü aşağıdakilerden hangisidir?',
+          opts: [
+            { svg: miniReflectSVG('18,18 40,18 40,34 26,34 26,64 18,64', '60,18 82,18 82,34 68,34 68,64 60,64'), ok: false }, // öteleme
+            { svg: miniReflectSVG('18,18 40,18 40,34 26,34 26,64 18,64', '82,18 60,18 60,34 74,34 74,64 82,64'), ok: true },  // doğru yansıma
+            { svg: miniReflectSVG('18,18 40,18 40,34 26,34 26,64 18,64', '82,64 60,64 60,48 74,48 74,18 82,18'), ok: false }, // 180° dönme
+            { svg: miniReflectSVG('18,18 40,18 40,34 26,34 26,64 18,64', '60,64 82,64 82,48 68,48 68,18 60,18'), ok: false }  // yatay+öteleme
+          ],
+          hint: 'Dikey aynaya en yakın olan bayrak ucu, görüntüde de aynaya en yakın olmalıdır; üst-alt yönü değişmez!'
+        },
+        {
+          type: 'Kavram Yanılgısı Dedektifi',
+          setup: () => {
+            S.axisType = 'v'; S.axisPos = 7; S.showMirrorLine = true; S.showReflection = false;
+            S.pts = [[2, 3], [5, 6], [2, 9]];
+            S.quizExtraPoly = [[9, 3], [12, 6], [9, 9]]; // ÖTELENMİŞ (yansıma DEĞİL!)
+          },
+          q: 'Tahtadaki yeşil üçgenin, mavi üçgenin d doğrusuna göre yansıması OLMAMASININ nedeni aşağıdakilerden hangisidir?',
+          opts: [
+            { txt: 'Boyutunun değişmesi', ok: false },
+            { txt: 'Yönünün tersine dönmeden ötelenmesi', ok: true },
+            { txt: 'Köşe sayısının azalması', ok: false },
+            { txt: 'Alanının küçülmesi', ok: false }
+          ],
+          hint: 'İki üçgen eş ve aynı boyutta; ancak yeşil üçgenin sivri ucu hâlâ sağa bakıyor! Yansımada sivri uç aynaya (sola) dönmeliydi.'
+        },
+        {
+          type: '4-SVG Eğik (45°) Ayna',
+          setup: () => {
+            S.axisType = 'd1'; S.axisPos = 7; S.showMirrorLine = true; S.showReflection = false; S.quizExtraPoly = null;
+            S.pts = [[2, 2], [5, 2], [2, 6]];
+          },
+          q: 'Mavi dik üçgenin 45° eğik d simetri doğrusuna göre yansıması aşağıdakilerden hangisidir?',
+          opts: [
+            { svg: miniReflectSVG('18,14 42,14 18,40', '76,72 76,48 50,72', 'd1'), ok: true },
+            { svg: miniReflectSVG('18,14 42,14 18,40', '54,44 78,44 54,70', 'd1'), ok: false },
+            { svg: miniReflectSVG('18,14 42,14 18,40', '58,14 82,14 82,40', 'd1'), ok: false },
+            { svg: miniReflectSVG('18,14 42,14 18,40', '18,70 42,70 18,44', 'd1'), ok: false }
+          ],
+          hint: 'Eğik aynada yatay kısa kenar dikey kısa kenara, dikey uzun kenar ise yatay uzun kenara dönüşür!'
+        },
+        {
+          type: 'Uzaklık Muhakemesi',
+          setup: () => {
+            S.axisType = 'v'; S.axisPos = 7; S.showMirrorLine = true; S.showReflection = true; S.quizExtraPoly = null;
+            S.pts = [[3, 4], [5, 7], [3, 8]];
+          },
+          q: 'A köşesinin dikey d doğrusuna uzaklığı 4 birimdir. Simetri doğrusu A köşesinden 2 birim daha uzağa taşındıktan sonra yansıma alınırsa A ile yeni görüntüsü A\' arasındaki uzaklık kaç birim olur?',
+          opts: [{ txt: '6', ok: false }, { txt: '8', ok: false }, { txt: '10', ok: false }, { txt: '12', ok: true }],
+          hint: 'A köşesinin yeni aynaya uzaklığı 4 + 2 = 6 br olur. Görüntüsü de karşıda 6 br uzakta olacağından toplam 6 + 6 = 12 br!'
+        },
+        {
+          type: 'Simetri Doğrusu Sayısı',
+          setup: () => {
+            S.axisType = 'v'; S.axisPos = 7; S.showMirrorLine = true; S.showReflection = true; S.quizExtraPoly = null;
+            S.pts = [[4, 3], [7, 3], [7, 9], [4, 9]];
+          },
+          q: 'Aşağıdaki geometrik şekillerden hangisinin simetri doğrusu sayısı diğerlerinden DAHA FAZLADIR?',
+          opts: [
+            { txt: 'Kare', ok: true },
+            { txt: 'Eşkenar üçgen', ok: false },
+            { txt: 'Kare olmayan dikdörtgen', ok: false },
+            { txt: 'Özel olmayan paralelkenar', ok: false }
+          ],
+          hint: 'Paralelkenar: 0, Dikdörtgen: 2, Eşkenar üçgen: 3, Kare: 4 (yatay, dikey ve iki köşegen)!'
+        },
+        {
+          type: 'Yansımanın Özellikleri',
+          setup: () => {
+            S.axisType = 'v'; S.axisPos = 7; S.showMirrorLine = true; S.showReflection = true; S.quizExtraPoly = null;
+            S.pts = [[2, 4], [5, 3], [5, 8], [3, 9]];
+          },
+          q: 'Bir çokgenin bir doğruya göre yansıması alındığında aşağıdakilerden hangisi kesinlikle DEĞİŞİR?',
+          opts: [
+            { txt: 'Çokgenin çevresi', ok: false },
+            { txt: 'İç açılarının ölçüleri', ok: false },
+            { txt: 'Köşelerinin yönelimi (saat yönü)', ok: true },
+            { txt: 'Çokgenin alanı', ok: false }
+          ],
+          hint: 'Yansıma eşlik dönüşümüdür: çevre, alan ve açılar aynen korunur; yalnızca yönelim tersine döner!'
+        }
+      ];
+
+      let qNum = 0, qStreak = 0, qAnswered = false, qHint = '';
+      function loadQuiz() {
+        const item = QUIZ_POOL[qNum % QUIZ_POOL.length];
+        qNum++;
+        qAnswered = false;
+        qHint = item.hint;
+        S.mode = 'quiz';
+        S.foldDeg = 0;
+        item.setup();
+        setHideAns(true);
+        document.getElementById('hud-mode-hint').textContent = 'Soruyu incele ve şıkkını seç!';
+        renderBoard();
+
+        document.getElementById('q-type').textContent = item.type;
+        document.getElementById('q-text').textContent = item.q;
+        document.getElementById('q-fb').className = 'mfb-feedback';
+        document.getElementById('q-fb').textContent = '';
+
+        const optsEl = document.getElementById('q-opts');
+        optsEl.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        item.opts.forEach((o, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'mfb-quiz-opt' + (o.svg ? ' svg-opt' : '');
+          btn.innerHTML = `<span style="align-self:flex-start;font-size:0.7rem;color:var(--brand)">${letters[i]})</span>${o.svg ? o.svg : `<span>${o.txt}</span>`}`;
+          btn.addEventListener('click', () => {
+            if (qAnswered) return;
+            qAnswered = true;
+            optsEl.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+            const fb = document.getElementById('q-fb');
+            if (o.ok) {
+              btn.classList.add('correct');
+              qStreak++;
+              shell.addScore(20, true);
+              document.getElementById('q-streak').textContent = `Seri: ${qStreak}`;
+              fb.className = 'mfb-feedback ok';
+              fb.textContent = `✓ Doğru cevap! (+20 puan · Seri: ${qStreak})`;
+              shell.playSound('win');
+              shell.fireConfetti();
+              shell.setMascot('basari', 'Harikasın! Yansıma dönüşümünün kurallarını çok iyi kavradın.');
+              S.showReflection = true;
+              renderBoard();
+            } else {
+              btn.classList.add('wrong');
+              qStreak = 0;
+              document.getElementById('q-streak').textContent = 'Seri: 0';
+              fb.className = 'mfb-feedback err';
+              fb.textContent = `✕ Yanlış. ${qHint}`;
+              shell.playSound('wrong');
+              shell.setMascot('pufnokta', qHint);
+            }
+          });
+          optsEl.appendChild(btn);
+        });
+        shell.setMascot('dusunen', 'Önce köşelerin aynaya uzaklığını ve şeklin yönünü zihninde kontrol et!');
+      }
+
+      document.getElementById('btn-q-hint').addEventListener('click', () => { shell.setMascot('pufnokta', qHint); shell.playSound('click'); });
+      document.getElementById('btn-q-next').addEventListener('click', loadQuiz);
+
+      function handleTabSwitch(id) {
+        const titles = { explore: 'Keşfet & Ayna Katlama', draw: 'Görüntüyü Çiz', axis: 'Simetri Doğrusunu Bul', quiz: 'LGS / Yazılı Ölçme' };
+        document.getElementById('left-title').textContent = titles[id];
+        S.folding = false;
+        S.foldDeg = 0;
+        if (id === 'explore') {
+          S.mode = 'explore'; S.showReflection = true; S.showMirrorLine = true; S.quizExtraPoly = null;
+          S.axisType = 'v'; S.axisPos = 7; S.pts = PRESETS.flag.map((p) => [...p]);
+          slFold.value = 0; valFold.textContent = '0°';
+          setHideAns(false);
+          document.getElementById('hud-mode-hint').textContent = 'Köşeleri tut ve sürükle!';
+          renderBoard();
+          shell.setMascot('ogretmen', 'Serbest keşif modundasın! Mavi köşeleri sürükleyip görüntünün anlık tepkisini izle.');
+        } else if (id === 'draw') loadDrawTask(drwIdx);
+        else if (id === 'axis') loadAxisPuzzle(axIdx);
+        else if (id === 'quiz') loadQuiz();
+      }
+
+      // Katlama animasyon döngüsü
+      function animLoop() {
+        requestAnimationFrame(animLoop);
+        if (S.folding) {
+          S.foldDeg += 3.2;
+          if (S.foldDeg >= 180) {
+            S.foldDeg = 180;
+            S.folding = false;
+          }
+          slFold.value = Math.round(S.foldDeg);
+          valFold.textContent = `${Math.round(S.foldDeg)}°`;
+          renderBoard();
+        }
+      }
+
+      renderBoard();
+      requestAnimationFrame(animLoop);
+    })();
+  </script>
+</body>
+</html>

@@ -62,6 +62,9 @@ REKLAM_SAYFALARI = {'index.html': 'ana', 'ogrenci.html': 'ana', 'ogretmen.html':
 ADSENSE_HARIC = {
     'kitap-takip.html',
     'gorunum-atolyesi.html',
+    'atolyeler.html',
+    'atolye/mat-7-4-2.html', 'atolye/mat-7-4-4.html', 'atolye/mat-7-3-1.html',
+    'mat-7-4-2.html', 'mat-7-4-4.html', 'mat-7-3-1.html',
     'tahta.html', 'goruntule.html', 'ders-dagitim.html', 'ders-dagitim-uygulama.html',
     'planlar.html', 'yazili.html', 'kelime.html', 'arapca.html',
     'belgeler.html', 'gizlilik.html', 'telif.html', 'iletisim.html', 'katki.html',

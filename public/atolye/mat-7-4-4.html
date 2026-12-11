@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3B Birim Küple Hacim Doldurma &amp; V = a·b·c (MAT.7.4.3–7.4.4) — Mustafa Fatih Bal</title>
+  <meta name="description" content="Mustafa Fatih Bal 7. Sınıf Matematik MAT.7.4.3 ve MAT.7.4.4: 3B birim küpleri katman katman dizerek dikdörtgenler prizmasının hacim bağıntısını keşfetme atölyesi." />
+  <link rel="canonical" href="https://derskutusu.com/atolye/mat-7-4-4.html" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="cekirdek/mfb-kabuk.css?v=20261211-1" />
+  <style>
+    #stage-3d { width: 100%; height: 100%; touch-action: none; }
+    .fill-bar-wrap {
+      padding: 10px 11px; border-radius: 12px; background: var(--surface-soft);
+      border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .fill-bar-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-size: 0.77rem; font-weight: 800; margin-bottom: 6px;
+    }
+    .fill-track {
+      height: 10px; border-radius: 999px; background: var(--surface-hover);
+      overflow: hidden; border: 1px solid var(--border);
+    }
+    .fill-prog {
+      height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      transition: width 220ms ease;
+    }
+    .step-list { display: flex; flex-direction: column; gap: 7px; }
+    .step-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-size: 0.78rem; font-weight: 700;
+    }
+    .step-dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    .step-lbl { display: flex; align-items: center; gap: 7px; }
+    .formula-card {
+      margin-top: 10px; padding: 11px 12px; border-radius: 12px;
+      background: var(--brand-soft); border: 1.5px solid var(--brand-border);
+    }
+    .formula-card .f-title { font-size: 0.7rem; font-weight: 800; color: var(--brand); text-transform: uppercase; letter-spacing: 0.04em; }
+    .formula-card .f-eq { margin: 5px 0 2px; font-family: var(--font-mono); font-size: 0.85rem; font-weight: 800; color: var(--text-primary); }
+    .formula-card .f-total { font-family: var(--font-mono); font-size: 1.18rem; font-weight: 800; color: var(--brand); }
+    .hidden-ans .ans-val { filter: blur(7px); opacity: 0.14; user-select: none; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 10px; border-radius: 10px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-size: 0.77rem; font-weight: 700; margin-bottom: 6px;
+    }
+    .toggle-row input { width: 16px; height: 16px; accent-color: var(--brand); cursor: pointer; }
+    .tymm-found-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; }
+    .tymm-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 10px; background: var(--surface-soft);
+      border: 1.5px solid var(--border); font-size: 0.77rem; font-weight: 700; text-align: left;
+    }
+    .tymm-card:hover { border-color: var(--brand); background: var(--brand-soft); }
+    .tymm-card.min-area { border-color: var(--green); background: var(--green-soft); }
+    .tymm-slot {
+      padding: 8px 10px; border-radius: 10px; border: 1.5px dashed var(--border-strong);
+      font-size: 0.75rem; color: var(--text-muted); text-align: center; font-weight: 700;
+    }
+    .layer-legend { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+    .layer-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 7px; border-radius: 7px; background: var(--surface-soft);
+      border: 1px solid var(--border); font-size: 0.71rem; font-weight: 800;
+    }
+    .layer-chip i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+  </style>
+</head>
+<body class="atolye-tam">
+  <main class="mfb-workspace">
+    <!-- SOL PANEL: 4 MOD KONTROLLERİ -->
+    <aside class="mfb-panel">
+      <div class="mfb-panel-head">
+        <h2 class="mfb-panel-title" id="left-title">Kat Kat Birim Küp Doldur</h2>
+        <span class="mfb-badge" id="left-badge">MAT.7.4.3–4</span>
+      </div>
+      <div class="mfb-panel-body">
+        <!-- SEKME 1: KEŞFET — KAT KAT DOLDUR -->
+        <div class="mfb-pane active" id="pane-explore">
+          <div class="mfb-sec-lbl">Birim Küp Doldurma (MAT.7.4.3)</div>
+          <div class="mfb-btn-grid" style="margin-bottom:6px">
+            <button class="mfb-btn primary" id="btn-add-1">+1 Küp</button>
+            <button class="mfb-btn blue" id="btn-add-row">+1 Sıra (<span id="lbl-row-n">4</span>)</button>
+            <button class="mfb-btn green" id="btn-add-layer">+1 Kat (<span id="lbl-lay-n">12</span>)</button>
+            <button class="mfb-btn" id="btn-fill-all">⚡ Tam Doldur</button>
+          </div>
+          <div class="mfb-btn-grid" style="margin-bottom:10px">
+            <button class="mfb-btn" id="btn-rem-layer">−1 Kat</button>
+            <button class="mfb-btn" id="btn-clear">↺ Boşalt</button>
+          </div>
+
+          <div class="mfb-sec-lbl">Prizma Ayrıtları (birim)</div>
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head"><span>En (a)</span><span id="val-a" class="tabular mfb-slider-val">4 br</span></div>
+            <input type="range" id="sl-a" min="1" max="6" value="4" />
+          </div>
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head"><span>Boy (b)</span><span id="val-b" class="tabular mfb-slider-val">3 br</span></div>
+            <input type="range" id="sl-b" min="1" max="6" value="3" />
+          </div>
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head"><span>Yükseklik (c)</span><span id="val-c" class="tabular mfb-slider-val">3 br</span></div>
+            <input type="range" id="sl-c" min="1" max="6" value="3" />
+          </div>
+
+          <div class="mfb-sec-lbl">Görünüm Ayarları</div>
+          <label class="toggle-row">
+            <span>Katmanları Renklendir</span>
+            <input type="checkbox" id="chk-layer-color" checked />
+          </label>
+          <label class="toggle-row">
+            <span>Katmanları Ayır (Kesit)</span>
+            <input type="checkbox" id="chk-explode" />
+          </label>
+        </div>
+
+        <!-- SEKME 2: HEDEF HACİM İNŞA -->
+        <div class="mfb-pane" id="pane-build">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="mfb-badge" id="bld-lvl">Görev 1 / 5</span>
+            <span class="tabular" id="bld-cur" style="font-size:0.75rem;font-weight:800;color:var(--brand)">0 / 36 br³</span>
+          </div>
+          <p id="bld-prompt" style="font-size:0.81rem;line-height:1.46;margin:0 0 10px"></p>
+
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head"><span>En (a)</span><span id="bval-a" class="tabular mfb-slider-val">3 br</span></div>
+            <input type="range" id="bsl-a" min="1" max="6" value="3" />
+          </div>
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head"><span>Boy (b)</span><span id="bval-b" class="tabular mfb-slider-val">2 br</span></div>
+            <input type="range" id="bsl-b" min="1" max="6" value="2" />
+          </div>
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head"><span>Yükseklik (c)</span><span id="bval-c" class="tabular mfb-slider-val">2 br</span></div>
+            <input type="range" id="bsl-c" min="1" max="6" value="2" />
+          </div>
+
+          <div class="mfb-btn-grid" style="margin:8px 0">
+            <button class="mfb-btn green" id="btn-b-layer">+1 Kat</button>
+            <button class="mfb-btn blue" id="btn-b-fill">Tam Doldur</button>
+            <button class="mfb-btn" id="btn-b-row">+1 Sıra</button>
+            <button class="mfb-btn" id="btn-b-clear">Boşalt</button>
+          </div>
+
+          <div class="mfb-feedback" id="bld-fb"></div>
+          <div class="mfb-btn-grid">
+            <button class="mfb-btn primary" id="btn-bld-check">Kontrol Et</button>
+            <button class="mfb-btn blue" id="btn-bld-next">Sonraki Görev →</button>
+          </div>
+        </div>
+
+        <!-- SEKME 3: TYMM ZENGİNLEŞTİRME — AYNI HACİM, FARKLI PRİZMA -->
+        <div class="mfb-pane" id="pane-tymm">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="mfb-badge">TYMM Zenginleştirme</span>
+            <div style="display:flex;gap:4px">
+              <button class="mfb-btn active" data-tvol="12" style="padding:4px 7px;font-size:0.71rem">12 br³</button>
+              <button class="mfb-btn" data-tvol="24" style="padding:4px 7px;font-size:0.71rem">24 br³</button>
+              <button class="mfb-btn" data-tvol="36" style="padding:4px 7px;font-size:0.71rem">36 br³</button>
+            </div>
+          </div>
+          <p id="tymm-desc" style="font-size:0.79rem;line-height:1.45;margin:0 0 8px"></p>
+
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head"><span>En (a)</span><span id="tval-a" class="tabular mfb-slider-val">4 br</span></div>
+            <input type="range" id="tsl-a" min="1" max="6" value="4" />
+          </div>
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head"><span>Boy (b)</span><span id="tval-b" class="tabular mfb-slider-val">3 br</span></div>
+            <input type="range" id="tsl-b" min="1" max="6" value="3" />
+          </div>
+          <div class="mfb-slider-row">
+            <div class="mfb-slider-head"><span>Yükseklik (c)</span><span id="tval-c" class="tabular mfb-slider-val">1 br</span></div>
+            <input type="range" id="tsl-c" min="1" max="6" value="1" />
+          </div>
+
+          <button class="mfb-btn primary" id="btn-tymm-save" style="width:100%;margin-top:4px">+ Bu Prizmayı Kaydet (<span id="tymm-cur-v" class="tabular">12 br³</span>)</button>
+          <div class="mfb-feedback" id="tymm-fb"></div>
+
+          <div class="mfb-sec-lbl">Keşfedilen Prizmalar (<span id="tymm-count" class="tabular">0 / 3</span>)</div>
+          <div class="tymm-found-list" id="tymm-list"></div>
+        </div>
+
+        <!-- SEKME 4: LGS / YAZILI ÖLÇME -->
+        <div class="mfb-pane" id="pane-quiz">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+            <span class="mfb-badge" id="q-type">Eksik Küp</span>
+            <span class="tabular" id="q-streak" style="font-size:0.74rem;font-weight:800;color:var(--text-muted)">Seri: 0</span>
+          </div>
+          <p id="q-text" style="font-size:0.82rem;line-height:1.48;margin:0 0 8px"></p>
+          <div class="mfb-quiz-opts" id="q-opts"></div>
+          <div class="mfb-feedback" id="q-fb"></div>
+          <div class="mfb-btn-grid">
+            <button class="mfb-btn" id="btn-q-hint">İpucu</button>
+            <button class="mfb-btn blue" id="btn-q-next">Sonraki Soru →</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ORTA 3B WEBGL SAHNESİ -->
+    <section class="mfb-stage" aria-label="Üç boyutlu birim küp hacim sahnesi">
+      <div class="mfb-stage-hud" style="flex-wrap:nowrap">
+        <div class="mfb-hud-pill" style="white-space:nowrap">
+          <span id="hud-shape">Dikdörtgenler Prizması</span>
+          <span class="tabular" id="hud-dims" style="color:var(--brand)">4 × 3 × 3 br</span>
+        </div>
+        <div class="mfb-hud-pill" style="white-space:nowrap">
+          <span>Küp:</span>
+          <span class="tabular" id="hud-cubes" style="color:var(--green)">12 / 36</span>
+        </div>
+        <button class="mfb-hud-pill" id="btn-reset-cam" style="white-space:nowrap" title="Kamerayı Sıfırla">↺ Sıfırla</button>
+      </div>
+      <div id="stage-3d"></div>
+    </section>
+
+    <!-- SAĞ PANEL: CANLI HACİM & KATMAN DÖKÜMÜ -->
+    <aside class="mfb-panel" id="right-panel">
+      <div class="mfb-panel-head">
+        <h2 class="mfb-panel-title">Hacim &amp; Katman Analizi</h2>
+        <button class="mfb-btn" id="btn-hide-ans" style="padding:4px 8px;font-size:0.72rem" aria-pressed="false">👁️ Gizle</button>
+      </div>
+      <div class="mfb-panel-body" id="right-ans-wrap">
+        <div class="fill-bar-wrap">
+          <div class="fill-bar-head">
+            <span>Doluluk Durumu</span>
+            <span class="tabular ans-val" id="r-fill-txt" style="color:var(--green)">12 / 36 br³ (%33)</span>
+          </div>
+          <div class="fill-track"><div class="fill-prog" id="r-fill-bar"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:0.72rem;color:var(--text-muted);font-weight:700">
+            <span>Dolu: <strong class="tabular ans-val" id="r-filled">12</strong> br³</span>
+            <span>Boş: <strong class="tabular ans-val" id="r-rem">24</strong> br³</span>
+          </div>
+        </div>
+
+        <div class="step-list">
+          <div class="step-row">
+            <span class="step-lbl"><i class="step-dot" style="background:var(--brand)"></i>1 Sıra (En = a)</span>
+            <span class="tabular ans-val" id="r-row">4 birim küp</span>
+          </div>
+          <div class="step-row">
+            <span class="step-lbl"><i class="step-dot" style="background:var(--blue)"></i>1 Kat (Taban = a·b)</span>
+            <span class="tabular ans-val" id="r-base">4 × 3 = 12 küp</span>
+          </div>
+          <div class="step-row">
+            <span class="step-lbl"><i class="step-dot" style="background:var(--green)"></i>Kat Sayısı (Yükseklik = c)</span>
+            <span class="tabular ans-val" id="r-height">3 kat</span>
+          </div>
+        </div>
+
+        <div class="formula-card">
+          <div class="f-title">Hacim Bağıntısı (MAT.7.4.4)</div>
+          <div class="f-eq ans-val" id="r-formula">V = (4 × 3) × 3</div>
+          <div class="f-total ans-val" id="r-vol">36 birimküp</div>
+        </div>
+
+        <div class="mfb-sec-lbl" style="margin-top:13px">Karşılaştırma &amp; Katmanlar</div>
+        <div class="step-list">
+          <div class="step-row"><span>Yüzey Alanı (A)</span><strong class="tabular ans-val" id="r-area">66 br²</strong></div>
+          <div class="step-row"><span>Prizma Türü</span><strong id="r-kind">Dikdörtgenler Prizması</strong></div>
+        </div>
+        <div class="layer-legend" id="layer-legend"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="cekirdek/vendor/three.min.js?v=20261211-1"></script>
+  <script src="cekirdek/mfb-kabuk.js?v=20261211-1"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      function syncPairedOutcome(pts, done) {
+        try {
+          const k = 'mfb_atolye_ilerleme_v1';
+          const d = JSON.parse(localStorage.getItem(k) || '{}');
+          const cur = d['MAT.7.4.3'] || { puan: 0, tamam: false };
+          d['MAT.7.4.3'] = { puan: Math.max(cur.puan || 0, (cur.puan || 0) + pts), tamam: cur.tamam || done };
+          localStorage.setItem(k, JSON.stringify(d));
+        } catch {}
+      }
+
+      const shell = MFBAtolye.initShell({
+        kod: 'MAT.7.4.4',
+        baslik: '3B Birim Küple Hacim & V = a·b·c',
+        karsilama: 'Şeffaf kutunun içine +1 Sıra ve +1 Kat düğmeleriyle birim küpleri yerleştir! Önce tabanı (a·b) doldur, sonra katları (c) üst üste say.',
+        sekmeler: [
+          { id: 'explore', ikon: '🔬', ad: 'Kat Kat Doldur' },
+          { id: 'build',   ikon: '🛠️', ad: 'Hedef Hacim' },
+          { id: 'tymm',    ikon: '🧩', ad: 'Aynı Hacim–Farklı Prizma' },
+          { id: 'quiz',    ikon: '🎯', ad: 'LGS / Yazılı' }
+        ],
+        pufNoktalar: [
+          'Hacim, prizmanın içini hiç boşluk kalmadan dolduran birim küp sayısıdır: önce 1 kat (taban alanı = a·b), sonra kat sayısı (c) ile çarp!',
+          'Taban alanı bilinen bir prizmada hacim = Taban Alanı × Yükseklik formülüyle tek adımda bulunur.',
+          'Bir küpün her ayrıtı 2 katına çıkarsa hacmi 2 × 2 × 2 = 8 katına çıkar!',
+          'Aynı hacme sahip prizmalar farklı yüzey alanlarına sahip olabilir: ayrıtlar birbirine yaklaştıkça (küpe yaklaştıkça) yüzey alanı azalır.',
+          'Kutu içine eş küp yerleştirme sorularında toplam hacmi bölmek yetmez; her ayrıtın küp ayrıtına kaç kez sığdığını ayrı ayrı kontrol et!'
+        ],
+        onTab: handleTabSwitch,
+        onTheme: updateSceneTheme
+      });
+
+      // =====================================================================
+      // 3B BİRİM KÜP HACİM MOTORU (THREE.JS)
+      // =====================================================================
+      const LAYER_COLORS = [0x1d70d4, 0x118a61, 0xc85a17, 0xd99516, 0x5e4fd4, 0xbe3b67];
+      const LAYER_HEX    = ['#1d70d4', '#118a61', '#c85a17', '#d99516', '#5e4fd4', '#be3b67'];
+
+      const stageEl = document.getElementById('stage-3d');
+      const scene = new THREE.Scene();
+      const cam = new THREE.PerspectiveCamera(38, stageEl.clientWidth / Math.max(stageEl.clientHeight, 1), 0.1, 140);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(stageEl.clientWidth, stageEl.clientHeight);
+      stageEl.appendChild(renderer.domElement);
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0xc5d6ea, 0.95));
+      const dLight = new THREE.DirectionalLight(0xffffff, 0.72);
+      dLight.position.set(10, 18, 12);
+      scene.add(dLight);
+      const rimLight = new THREE.DirectionalLight(0xbfd8ff, 0.28);
+      rimLight.position.set(-10, 8, -10);
+      scene.add(rimLight);
+
+      let gridHelper = null;
+      function buildFloorGrid(dark) {
+        if (gridHelper) scene.remove(gridHelper);
+        gridHelper = new THREE.GridHelper(16, 16, dark ? 0x3b587d : 0xb2c3d8, dark ? 0x1e334f : 0xd5e0ec);
+        gridHelper.position.y = -0.01;
+        scene.add(gridHelper);
+      }
+      buildFloorGrid(false);
+
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+      const boxGroup = new THREE.Group();
+      const cubesGroup = new THREE.Group();
+      const labelGroup = new THREE.Group();
+      rootGroup.add(boxGroup, cubesGroup, labelGroup);
+
+      // Orbit kontrolü
+      const orbit = { theta: 0.72, phi: 0.96, radius: 13.5, targetY: 1.5, dragging: false, px: 0, py: 0 };
+      function updateCam() {
+        const x = orbit.radius * Math.sin(orbit.phi) * Math.sin(orbit.theta);
+        const y = orbit.targetY + orbit.radius * Math.cos(orbit.phi);
+        const z = orbit.radius * Math.sin(orbit.phi) * Math.cos(orbit.theta);
+        cam.position.set(x, y, z);
+        cam.lookAt(0, orbit.targetY, 0);
+      }
+      function fitCam(a, b, c) {
+        const span = Math.max(a, b, c);
+        orbit.radius = Math.max(9.5, span * 2.7 + 2.8);
+        orbit.targetY = c * 0.48;
+        updateCam();
+      }
+
+      renderer.domElement.addEventListener('pointerdown', (e) => {
+        orbit.dragging = true; orbit.px = e.clientX; orbit.py = e.clientY;
+        renderer.domElement.setPointerCapture(e.pointerId);
+      });
+      renderer.domElement.addEventListener('pointermove', (e) => {
+        if (!orbit.dragging) return;
+        orbit.theta -= (e.clientX - orbit.px) * 0.008;
+        orbit.phi = Math.max(0.24, Math.min(1.48, orbit.phi - (e.clientY - orbit.py) * 0.008));
+        orbit.px = e.clientX; orbit.py = e.clientY;
+        updateCam();
+      });
+      const stopDrag = () => { orbit.dragging = false; };
+      renderer.domElement.addEventListener('pointerup', stopDrag);
+      renderer.domElement.addEventListener('pointercancel', stopDrag);
+      renderer.domElement.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        orbit.radius = Math.max(6, Math.min(26, orbit.radius + e.deltaY * 0.01));
+        updateCam();
+      }, { passive: false });
+
+      document.getElementById('btn-reset-cam').addEventListener('click', () => {
+        orbit.theta = 0.72; orbit.phi = 0.96;
+        fitCam(S.a, S.b, S.c);
+        shell.playSound('click');
+      });
+
+      // 3B Etiket Sprite üretici
+      function makeBadgeSprite(text, bgColor) {
+        const cv = document.createElement('canvas');
+        cv.width = 180; cv.height = 64;
+        const ctx = cv.getContext('2d');
+        ctx.fillStyle = bgColor;
+        ctx.beginPath();
+        ctx.roundRect(6, 6, 168, 52, 16);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '800 28px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 90, 33);
+        const tex = new THREE.CanvasTexture(cv);
+        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+        const sp = new THREE.Sprite(mat);
+        sp.scale.set(1.26, 0.44, 1);
+        return sp;
+      }
+
+      // Durum
+      const S = {
+        a: 4, b: 3, c: 3,
+        filled: 12,
+        targetFill: 12,
+        layerColor: true,
+        explode: false,
+        highlightSubCube: null, // { a, b, c } opsiyonel vurgu (quiz 3 için)
+        hideAns: false,
+        cubeMeshes: []
+      };
+
+      const unitGeo = new THREE.BoxGeometry(0.93, 0.93, 0.93);
+      const unitEdgeGeo = new THREE.EdgesGeometry(unitGeo);
+      const edgeLineMat = new THREE.LineBasicMaterial({ color: 0x132238, transparent: true, opacity: 0.42 });
+
+      function clearGroup(g) {
+        while (g.children.length) {
+          const ch = g.children[0];
+          g.remove(ch);
+        }
+      }
+
+      function buildPrismFrame() {
+        clearGroup(boxGroup);
+        clearGroup(labelGroup);
+        const { a, b, c } = S;
+        const dark = shell.getTheme() === 'dark';
+        const gap = S.explode ? 0.36 : 0;
+        const totalH = c + (c - 1) * gap;
+
+        // Şeffaf cam prizma gövdesi
+        const glassGeo = new THREE.BoxGeometry(a + 0.04, totalH + 0.04, b + 0.04);
+        const glassMat = new THREE.MeshStandardMaterial({
+          color: dark ? 0x6ba8ff : 0x2674d6,
+          transparent: true,
+          opacity: dark ? 0.12 : 0.08,
+          roughness: 0.25,
+          depthWrite: false,
+          side: THREE.DoubleSide
+        });
+        const glassMesh = new THREE.Mesh(glassGeo, glassMat);
+        glassMesh.position.set(0, totalH / 2, 0);
+        boxGroup.add(glassMesh);
+
+        // Net dış çerçeve ayrıtları
+        const wireGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(a + 0.05, totalH + 0.05, b + 0.05));
+        const wireMat = new THREE.LineBasicMaterial({ color: dark ? 0x9ec5f8 : 0x132238, transparent: true, opacity: 0.78 });
+        const wire = new THREE.LineSegments(wireGeo, wireMat);
+        wire.position.set(0, totalH / 2, 0);
+        boxGroup.add(wire);
+
+        // Taban kılavuz ızgarası (a × b bölmeler net görünsün)
+        const baseLines = [];
+        for (let i = 0; i <= a; i++) {
+          const x = -a / 2 + i;
+          baseLines.push(x, 0.015, -b / 2, x, 0.015, b / 2);
+        }
+        for (let j = 0; j <= b; j++) {
+          const z = -b / 2 + j;
+          baseLines.push(-a / 2, 0.015, z, a / 2, 0.015, z);
+        }
+        const bGeo = new THREE.BufferGeometry();
+        bGeo.setAttribute('position', new THREE.Float32BufferAttribute(baseLines, 3));
+        boxGroup.add(new THREE.LineSegments(bGeo, new THREE.LineBasicMaterial({ color: dark ? 0x5c85b8 : 0x1d70d4, transparent: true, opacity: 0.45 })));
+
+        // Ayrıt etiketleri (En a: ön-alt, Boy b: sağ-alt, Yükseklik c: sol-dikey — sıfır çakışma)
+        const spA = makeBadgeSprite(`a = ${a} br`, '#c85a17');
+        spA.position.set(0, 0.22, b / 2 + 0.78);
+        const spB = makeBadgeSprite(`b = ${b} br`, '#1d70d4');
+        spB.position.set(a / 2 + 0.86, 0.22, 0);
+        const spC = makeBadgeSprite(`c = ${c} br`, '#118a61');
+        spC.position.set(-a / 2 - 0.88, totalH / 2 + 0.15, b / 2 + 0.25);
+        labelGroup.add(spA, spB, spC);
+      }
+
+      function rebuildCubes() {
+        clearGroup(cubesGroup);
+        S.cubeMeshes = [];
+        const { a, b, c, filled } = S;
+        const maxV = a * b * c;
+        const clamped = Math.max(0, Math.min(filled, maxV));
+        S.filled = clamped;
+        const gap = S.explode ? 0.36 : 0;
+
+        let idx = 0;
+        for (let y = 0; y < c; y++) {
+          const layerMat = new THREE.MeshStandardMaterial({
+            color: S.layerColor ? LAYER_COLORS[y % LAYER_COLORS.length] : 0xc85a17,
+            roughness: 0.38,
+            metalness: 0.06
+          });
+          const hlMat = S.highlightSubCube ? new THREE.MeshStandardMaterial({
+            color: 0xd99516, roughness: 0.3, metalness: 0.1
+          }) : null;
+
+          for (let z = 0; z < b; z++) {
+            for (let x = 0; x < a; x++) {
+              if (idx >= clamped) break;
+              const isSub = S.highlightSubCube && x < S.highlightSubCube.a && z < S.highlightSubCube.b && y < S.highlightSubCube.c;
+              const mesh = new THREE.Mesh(unitGeo, isSub ? hlMat : layerMat);
+              mesh.position.set(
+                -a / 2 + x + 0.5,
+                y + 0.5 + y * gap,
+                -b / 2 + z + 0.5
+              );
+              const edges = new THREE.LineSegments(unitEdgeGeo, edgeLineMat);
+              mesh.add(edges);
+              cubesGroup.add(mesh);
+              S.cubeMeshes.push(mesh);
+              idx++;
+            }
+          }
+        }
+        updateReadouts();
+      }
+
+      function updateReadouts() {
+        const { a, b, c, filled } = S;
+        const base = a * b;
+        const vol = base * c;
+        const area = 2 * (a * b + a * c + b * c);
+        const rem = Math.max(0, vol - filled);
+        const pct = vol > 0 ? Math.round((filled / vol) * 100) : 0;
+
+        let kind = 'Dikdörtgenler Prizması';
+        if (a === b && b === c) kind = 'Küp';
+        else if (a === b || b === c || a === c) kind = 'Kare Prizma';
+
+        document.getElementById('hud-shape').textContent = kind;
+        document.getElementById('hud-dims').textContent = `${a} × ${b} × ${c} br`;
+        document.getElementById('hud-cubes').textContent = `${filled} / ${vol}`;
+
+        document.getElementById('lbl-row-n').textContent = a;
+        document.getElementById('lbl-lay-n').textContent = base;
+
+        document.getElementById('r-fill-txt').textContent = `${filled} / ${vol} br³ (%${pct})`;
+        document.getElementById('r-fill-bar').style.width = `${pct}%`;
+        document.getElementById('r-filled').textContent = filled;
+        document.getElementById('r-rem').textContent = rem;
+
+        document.getElementById('r-row').textContent = `${a} birim küp`;
+        document.getElementById('r-base').textContent = `${a} × ${b} = ${base} küp`;
+        document.getElementById('r-height').textContent = `${c} kat`;
+        document.getElementById('r-formula').textContent = `V = (${a} × ${b}) × ${c}`;
+        document.getElementById('r-vol').textContent = `${vol} birimküp`;
+        document.getElementById('r-area').textContent = `${area} br²`;
+        document.getElementById('r-kind').textContent = kind;
+
+        const bCur = document.getElementById('bld-cur');
+        if (bCur) bCur.textContent = `${filled} / ${vol} br³`;
+        const tCur = document.getElementById('tymm-cur-v');
+        if (tCur) tCur.textContent = `${vol} br³`;
+
+        // Katman renk göstergesi
+        const leg = document.getElementById('layer-legend');
+        leg.innerHTML = '';
+        for (let y = 0; y < c; y++) {
+          const inLay = Math.max(0, Math.min(base, filled - y * base));
+          const ch = document.createElement('span');
+          ch.className = 'layer-chip';
+          const col = S.layerColor ? LAYER_HEX[y % LAYER_HEX.length] : '#c85a17';
+          ch.innerHTML = `<i style="background:${col}"></i><span>${y + 1}. Kat: <b class="tabular ans-val">${inLay}/${base}</b></span>`;
+          leg.appendChild(ch);
+        }
+      }
+
+      function setDims(a, b, c, newFilled = null, refit = true) {
+        S.a = a; S.b = b; S.c = c;
+        const maxV = a * b * c;
+        S.filled = newFilled === null ? Math.min(S.filled, maxV) : Math.max(0, Math.min(newFilled, maxV));
+        S.targetFill = S.filled;
+        syncSliders();
+        buildPrismFrame();
+        rebuildCubes();
+        if (refit) fitCam(a, b, c);
+      }
+
+      function syncSliders() {
+        const pairs = [
+          ['sl-a', 'val-a', S.a], ['sl-b', 'val-b', S.b], ['sl-c', 'val-c', S.c],
+          ['bsl-a', 'bval-a', S.a], ['bsl-b', 'bval-b', S.b], ['bsl-c', 'bval-c', S.c],
+          ['tsl-a', 'tval-a', S.a], ['tsl-b', 'tval-b', S.b], ['tsl-c', 'tval-c', S.c]
+        ];
+        pairs.forEach(([sId, vId, v]) => {
+          const sl = document.getElementById(sId);
+          const vl = document.getElementById(vId);
+          if (sl) sl.value = v;
+          if (vl) vl.textContent = `${v} br`;
+        });
+      }
+
+      function updateSceneTheme(theme) {
+        buildFloorGrid(theme === 'dark');
+        buildPrismFrame();
+      }
+
+      function setHideAns(flag) {
+        S.hideAns = flag;
+        document.getElementById('right-ans-wrap').classList.toggle('hidden-ans', flag);
+        const btn = document.getElementById('btn-hide-ans');
+        btn.setAttribute('aria-pressed', flag ? 'true' : 'false');
+        btn.textContent = flag ? '👁️ Göster' : '👁️ Gizle';
+      }
+      document.getElementById('btn-hide-ans').addEventListener('click', () => {
+        setHideAns(!S.hideAns);
+        shell.playSound('click');
+      });
+
+      // Animasyonlu küp doldurma
+      let animTimer = null;
+      function animateFillTo(target) {
+        clearInterval(animTimer);
+        const maxV = S.a * S.b * S.c;
+        const dest = Math.max(0, Math.min(target, maxV));
+        if (dest === S.filled) return;
+        const step = dest > S.filled ? Math.max(1, Math.ceil((dest - S.filled) / 14)) : -Math.max(1, Math.ceil((S.filled - dest) / 10));
+        animTimer = setInterval(() => {
+          const next = S.filled + step;
+          if ((step > 0 && next >= dest) || (step < 0 && next <= dest)) {
+            S.filled = dest;
+            clearInterval(animTimer);
+            rebuildCubes();
+            if (dest === maxV) shell.playSound('win');
+          } else {
+            S.filled = next;
+            rebuildCubes();
+          }
+        }, 38);
+      }
+
+      // =====================================================================
+      // SEKME 1 KONTROLLERİ
+      // =====================================================================
+      document.getElementById('btn-add-1').addEventListener('click', () => {
+        const maxV = S.a * S.b * S.c;
+        if (S.filled >= maxV) { shell.toast('Prizma tamamen dolu!'); return; }
+        S.filled++;
+        rebuildCubes();
+        shell.playSound('add');
+        if (S.filled === S.a) shell.setMascot('anlatim', `Harika! İlk sırada ${S.a} birim küp oluştu.`);
+        else if (S.filled === S.a * S.b) shell.setMascot('anlatim', `1. kat (taban alanı = ${S.a} × ${S.b} = ${S.a * S.b} küp) tamamlandı!`);
+        else if (S.filled === maxV) { shell.playSound('win'); shell.setMascot('basari', `Tam dolu! ${S.a} × ${S.b} × ${S.c} = ${maxV} birim küp sığdı.`); }
+      });
+
+      document.getElementById('btn-add-row').addEventListener('click', () => {
+        const maxV = S.a * S.b * S.c;
+        if (S.filled >= maxV) { shell.toast('Prizma tamamen dolu!'); return; }
+        const next = Math.min(maxV, S.filled + S.a);
+        animateFillTo(next);
+        shell.playSound('add');
+        shell.setMascot('anlatim', `Bir sıra (+${S.a} küp) eklendi! Şimdi içeride ${next} birim küp var.`);
+      });
+
+      document.getElementById('btn-add-layer').addEventListener('click', () => {
+        const base = S.a * S.b, maxV = base * S.c;
+        if (S.filled >= maxV) { shell.toast('Prizma zaten tam dolu!'); return; }
+        const curLay = Math.floor(S.filled / base);
+        const next = Math.min(maxV, (curLay + 1) * base);
+        animateFillTo(next);
+        shell.playSound('add');
+        const layNo = Math.ceil(next / base);
+        shell.setMascot('anlatim', `${layNo}. kat doldu! Her katta ${S.a} × ${S.b} = ${base} birim küp var; toplam ${next} küp!`);
+      });
+
+      document.getElementById('btn-fill-all').addEventListener('click', () => {
+        const maxV = S.a * S.b * S.c;
+        animateFillTo(maxV);
+        shell.setMascot('basari', `Tüm ${S.c} kat doldu: (${S.a} × ${S.b}) × ${S.c} = ${maxV} birimküp!`);
+      });
+
+      document.getElementById('btn-rem-layer').addEventListener('click', () => {
+        const base = S.a * S.b;
+        const next = Math.max(0, Math.floor((S.filled - 1) / base) * base);
+        animateFillTo(next);
+        shell.playSound('click');
+      });
+
+      document.getElementById('btn-clear').addEventListener('click', () => {
+        clearInterval(animTimer);
+        S.filled = 0;
+        rebuildCubes();
+        shell.playSound('click');
+        shell.setMascot('ogretmen', 'Prizma boşaltıldı. Şimdi +1 Sıra veya +1 Kat ile yeniden doldurabilirsin.');
+      });
+
+      ['sl-a', 'sl-b', 'sl-c'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          S.highlightSubCube = null;
+          const a = +document.getElementById('sl-a').value;
+          const b = +document.getElementById('sl-b').value;
+          const c = +document.getElementById('sl-c').value;
+          setDims(a, b, c, Math.min(a * b, a * b * c));
+        });
+      });
+
+      document.getElementById('chk-layer-color').addEventListener('change', (e) => {
+        S.layerColor = e.target.checked;
+        rebuildCubes();
+        shell.playSound('click');
+      });
+      document.getElementById('chk-explode').addEventListener('change', (e) => {
+        S.explode = e.target.checked;
+        buildPrismFrame();
+        rebuildCubes();
+        shell.playSound('click');
+        if (S.explode) shell.setMascot('buyutec', 'Katmanları ayırdım! Her katta eş sayıda (a × b) birim küp olduğunu açıkça görebilirsin.');
+      });
+
+      // =====================================================================
+      // SEKME 2: HEDEF HACİM İNŞA GÖREVLERİ
+      // =====================================================================
+      const BUILD_TASKS = [
+        {
+          prompt: 'Taban ayrıtları 3 br ve 2 br, yüksekliği 4 br olan bir cam akvaryum kur ve tamamını 24 birim küple doldur.',
+          start: [2, 2, 2, 4],
+          check: (a, b, c, f) => ((a === 3 && b === 2) || (a === 2 && b === 3)) && c === 4 && f === 24,
+          okMsg: 'Harika! Taban alanı 3 × 2 = 6 br², 4 katta toplam 6 × 4 = 24 br³ elde ettin.',
+          hint: 'Tabanı 3 ve 2, yüksekliği 4 ayarla; ardından "Tam Doldur" düğmesine bas.'
+        },
+        {
+          prompt: 'Hacmi 36 br³, tabanı KARE (a = b) ve yüksekliği 4 br olan bir su deposu kurup tamamen doldur.',
+          start: [2, 2, 4, 0],
+          check: (a, b, c, f) => a === b && c === 4 && a * b * c === 36 && f === 36,
+          okMsg: 'Mükemmel! 36 ÷ 4 = 9 olduğundan kare taban 3 × 3 br olmalı; 3 × 3 × 4 = 36 br³!',
+          hint: 'Yükseklik c = 4 ise taban alanı 36 ÷ 4 = 9 br² olmalı. Hangi kare 9 birimkaredir?'
+        },
+        {
+          prompt: 'Hacmi 27 br³ olan bir KÜP (a = b = c) tasarla ve tüm katları birim küplerle doldur.',
+          start: [2, 2, 2, 0],
+          check: (a, b, c, f) => a === 3 && b === 3 && c === 3 && f === 27,
+          okMsg: 'Bravo! 3 × 3 × 3 = 27 br³ bir küptür.',
+          hint: 'Üç eşit tam sayının çarpımı 27 olmalı: a = b = c = ?'
+        },
+        {
+          prompt: 'Taban alanı 12 br² olan bir dikdörtgenler prizmasının içine tam 48 birim küp sığdır.',
+          start: [4, 2, 2, 0],
+          check: (a, b, c, f) => a * b === 12 && a * b * c === 48 && f === 48,
+          okMsg: 'Süper! Taban alanı 12 br² iken yükseklik 48 ÷ 12 = 4 br olur (4×3×4 veya 6×2×4).',
+          hint: 'a × b = 12 olacak biçimde taban seç (ör. 4 × 3 veya 6 × 2) ve yüksekliği 48 ÷ 12 = 4 yap.'
+        },
+        {
+          prompt: 'Hacmi 60 br³ olan bir prizma oluştur ve içine tam YARISI kadar (30 birim küp) yerleştir.',
+          start: [5, 3, 2, 0],
+          check: (a, b, c, f) => a * b * c === 60 && f === 30,
+          okMsg: 'Harika! 60 br³ hacimli prizmanın tam yarısı (30 küp) doldu!',
+          hint: 'Örneğin 5 × 3 × 4 = 60 veya 6 × 5 × 2 = 60 kurup yarısı kadar (+1 Kat ile) küp koy!'
+        }
+      ];
+
+      let bldIdx = 0;
+      function loadBuildTask(idx) {
+        bldIdx = idx % BUILD_TASKS.length;
+        const t = BUILD_TASKS[bldIdx];
+        S.highlightSubCube = null;
+        document.getElementById('bld-lvl').textContent = `Görev ${bldIdx + 1} / ${BUILD_TASKS.length}`;
+        document.getElementById('bld-prompt').textContent = t.prompt;
+        document.getElementById('bld-fb').className = 'mfb-feedback';
+        document.getElementById('bld-fb').textContent = '';
+        setDims(t.start[0], t.start[1], t.start[2], t.start[3]);
+        setHideAns(false);
+        shell.setMascot('ogretmen', `Görev ${bldIdx + 1}: Ayrıtları ayarla ve istenen sayıda birim küple doldur!`);
+      }
+
+      ['bsl-a', 'bsl-b', 'bsl-c'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          const a = +document.getElementById('bsl-a').value;
+          const b = +document.getElementById('bsl-b').value;
+          const c = +document.getElementById('bsl-c').value;
+          setDims(a, b, c, Math.min(S.filled, a * b * c));
+        });
+      });
+      document.getElementById('btn-b-layer').addEventListener('click', () => document.getElementById('btn-add-layer').click());
+      document.getElementById('btn-b-fill').addEventListener('click', () => document.getElementById('btn-fill-all').click());
+      document.getElementById('btn-b-row').addEventListener('click', () => document.getElementById('btn-add-row').click());
+      document.getElementById('btn-b-clear').addEventListener('click', () => document.getElementById('btn-clear').click());
+
+      document.getElementById('btn-bld-check').addEventListener('click', () => {
+        const t = BUILD_TASKS[bldIdx];
+        const fb = document.getElementById('bld-fb');
+        if (t.check(S.a, S.b, S.c, S.filled)) {
+          fb.className = 'mfb-feedback ok';
+          fb.textContent = `✓ ${t.okMsg} (+20 puan)`;
+          shell.addScore(20, true);
+          syncPairedOutcome(20, true);
+          shell.playSound('win');
+          shell.fireConfetti();
+          shell.setMascot('basari', t.okMsg);
+        } else {
+          fb.className = 'mfb-feedback err';
+          fb.textContent = `✕ Henüz koşullar tam sağlanmadı. ${t.hint}`;
+          shell.playSound('wrong');
+          shell.setMascot('pufnokta', t.hint);
+        }
+      });
+      document.getElementById('btn-bld-next').addEventListener('click', () => loadBuildTask(bldIdx + 1));
+
+      // =====================================================================
+      // SEKME 3: TYMM ZENGİNLEŞTİRME — AYNI HACİM, FARKLI PRİZMALAR
+      // =====================================================================
+      const TYMM_TARGETS = {
+        12: { total: 3, list: [[6, 2, 1], [4, 3, 1], [3, 2, 2]] },
+        24: { total: 3, list: [[6, 4, 1], [6, 2, 2], [4, 3, 2]] },
+        36: { total: 3, list: [[6, 6, 1], [6, 3, 2], [4, 3, 3]] }
+      };
+      let tymmVol = 12;
+      let tymmFound = {};
+
+      function loadTymmVol(vol) {
+        tymmVol = vol;
+        if (!tymmFound[vol]) tymmFound[vol] = [];
+        document.querySelectorAll('[data-tvol]').forEach((b) => b.classList.toggle('active', +b.dataset.tvol === vol));
+        document.getElementById('tymm-desc').innerHTML =
+          `Ayrıtları 1 ile 6 br arasında tam sayı olan ve hacmi <strong>${vol} br³</strong> olan <strong>${TYMM_TARGETS[vol].total} farklı prizmayı</strong> bul! Yüzey alanlarını karşılaştır.`;
+        document.getElementById('tymm-fb').className = 'mfb-feedback';
+        document.getElementById('tymm-fb').textContent = '';
+        S.highlightSubCube = null;
+        setDims(4, 3, 1, 12);
+        renderTymmList();
+        shell.setMascot('buyutec', `Hacmi ${vol} br³ olan farklı prizmaları keşfet! Bakalım hangisinin yüzey alanı en küçük çıkacak?`);
+      }
+
+      function renderTymmList() {
+        const arr = tymmFound[tymmVol] || [];
+        const total = TYMM_TARGETS[tymmVol].total;
+        document.getElementById('tymm-count').textContent = `${arr.length} / ${total}`;
+        const wrap = document.getElementById('tymm-list');
+        wrap.innerHTML = '';
+        const sorted = [...arr].sort((p, q) => p.area - q.area);
+        const minArea = sorted.length === total ? sorted[0].area : -1;
+
+        sorted.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.className = 'tymm-card' + (p.area === minArea ? ' min-area' : '');
+          btn.innerHTML = `<span><strong class="tabular">${p.dims.join(' × ')}</strong> br</span><span>Alan: <strong class="tabular">${p.area} br²</strong>${p.area === minArea ? ' ★ En Az' : ''}</span>`;
+          btn.addEventListener('click', () => {
+            setDims(p.dims[0], p.dims[1], p.dims[2], tymmVol);
+            shell.playSound('click');
+          });
+          wrap.appendChild(btn);
+        });
+        for (let i = arr.length; i < total; i++) {
+          const sl = document.createElement('div');
+          sl.className = 'tymm-slot';
+          sl.textContent = `${i + 1}. farklı prizma bekleniyor...`;
+          wrap.appendChild(sl);
+        }
+      }
+
+      document.querySelectorAll('[data-tvol]').forEach((b) => {
+        b.addEventListener('click', () => { loadTymmVol(+b.dataset.tvol); shell.playSound('click'); });
+      });
+
+      ['tsl-a', 'tsl-b', 'tsl-c'].forEach((id) => {
+        document.getElementById(id).addEventListener('input', () => {
+          const a = +document.getElementById('tsl-a').value;
+          const b = +document.getElementById('tsl-b').value;
+          const c = +document.getElementById('tsl-c').value;
+          setDims(a, b, c, a * b * c);
+        });
+      });
+
+      document.getElementById('btn-tymm-save').addEventListener('click', () => {
+        const v = S.a * S.b * S.c;
+        const fb = document.getElementById('tymm-fb');
+        if (v !== tymmVol) {
+          fb.className = 'mfb-feedback err';
+          fb.textContent = `✕ Bu prizmanın hacmi ${v} br³. Hedef hacim ${tymmVol} br³ olmalı!`;
+          shell.playSound('wrong');
+          return;
+        }
+        const canon = [S.a, S.b, S.c].sort((x, y) => y - x);
+        const key = canon.join('x');
+        const arr = tymmFound[tymmVol];
+        if (arr.some((p) => p.key === key)) {
+          fb.className = 'mfb-feedback info';
+          fb.textContent = `${canon.join(' × ')} prizması zaten listede! Ayrıtların sırasını değiştirmek aynı prizmayı döndürmektir.`;
+          shell.playSound('click');
+          return;
+        }
+        const area = 2 * (canon[0] * canon[1] + canon[0] * canon[2] + canon[1] * canon[2]);
+        arr.push({ key, dims: canon, area });
+        renderTymmList();
+        const doneAll = arr.length === TYMM_TARGETS[tymmVol].total;
+        fb.className = 'mfb-feedback ok';
+        if (doneAll) {
+          const best = [...arr].sort((p, q) => p.area - q.area)[0];
+          fb.textContent = `✓ Tebrikler! ${tymmVol} br³ için tüm prizmaları buldun. En az yüzey alanı ${best.dims.join('×')} (${best.area} br²)! (+30 puan)`;
+          shell.addScore(30, true);
+          syncPairedOutcome(30, true);
+          shell.playSound('win');
+          shell.fireConfetti();
+          shell.setMascot('basari', `Harika keşif! Hacim sabit (${tymmVol} br³) iken ayrıtları en yakın olan ${best.dims.join('×')} prizması en az yüzey alanına sahip.`);
+        } else {
+          fb.textContent = `✓ ${canon.join(' × ')} kaydedildi (Yüzey Alanı: ${area} br²). Kalan: ${TYMM_TARGETS[tymmVol].total - arr.length} prizma!`;
+          shell.addScore(10, false);
+          shell.playSound('add');
+          shell.setMascot('anlatim', `Harika! ${canon.join(' × ')} prizmasını buldun. Şimdi aynı hacmi veren başka ayrıt üçlüsü dene.`);
+        }
+      });
+
+      // =====================================================================
+      // SEKME 4: LGS / YAZILI ÖLÇME (6 ÖZGÜN ÇOK ADIMLI SORU)
+      // =====================================================================
+      const QUIZ_POOL = [
+        {
+          type: 'Eksik Küp Tamamlama',
+          dims: [5, 4, 3], filled: 22, sub: null,
+          q: 'Sahnede ayrıtları 5 br, 4 br ve 3 br olan şeffaf prizmanın içinde şu an 22 birim küp vardır. Prizmanın tamamen dolması için içine en az kaç birim küp daha yerleştirilmelidir?',
+          opts: [{ txt: '32', ok: false }, { txt: '38', ok: true }, { txt: '40', ok: false }, { txt: '60', ok: false }],
+          hint: 'Önce prizmanın toplam hacmini bul: 5 × 4 × 3 = 60 br³. Sonra içindeki 22 küpü çıkar!'
+        },
+        {
+          type: 'Verilmeyen Ayrıt',
+          dims: [6, 4, 5], filled: 24, sub: null,
+          q: 'Taban ayrıtları 6 cm ve 4 cm olan dikdörtgenler prizması biçimindeki bir depo 120 cm³ su ile tam dolmaktadır. Bu deponun yüksekliği kaç santimetredir?',
+          opts: [{ txt: '4', ok: false }, { txt: '5', ok: true }, { txt: '6', ok: false }, { txt: '10', ok: false }],
+          hint: 'Taban alanı 6 × 4 = 24 cm². Hacmi taban alanına böl: 120 ÷ 24 = ?'
+        },
+        {
+          type: 'Ölçekleme Muhakemesi',
+          dims: [4, 4, 4], filled: 64, sub: { a: 2, b: 2, c: 2 },
+          q: 'Bir ayrıtı 2 br olan altın renkli küpün tüm ayrıt uzunlukları 2 katına çıkarıldığında oluşan büyük küpün hacmi, başlangıçtaki küpün hacminin kaç katı olur?',
+          opts: [{ txt: '2', ok: false }, { txt: '4', ok: false }, { txt: '6', ok: false }, { txt: '8', ok: true }],
+          hint: 'Küçük küp: 2 × 2 × 2 = 8 br³. Büyük küp: 4 × 4 × 4 = 64 br³. 64 ÷ 8 = ?'
+        },
+        {
+          type: 'Koliye Paket Yerleştirme',
+          dims: [6, 4, 4], filled: 96, sub: { a: 2, b: 2, c: 2 },
+          q: 'Ayrıtları 6 dm, 4 dm ve 4 dm olan bir kargo kolisinin içine, bir ayrıtı 2 dm olan küp biçimindeki paketlerden en fazla kaç tane yerleştirilebilir?',
+          opts: [{ txt: '8', ok: false }, { txt: '10', ok: false }, { txt: '12', ok: true }, { txt: '16', ok: false }],
+          hint: 'Her ayrıta sığan paket sayısını bul: (6÷2) × (4÷2) × (4÷2) = 3 × 2 × 2.'
+        },
+        {
+          type: 'Boş Kalan Kısım Oranı',
+          dims: [5, 3, 4], filled: 45, sub: null,
+          q: 'Ayrıtları 5 br, 3 br ve 4 br olan şeffaf akvaryuma 45 birim küp yerleştirilmiştir. Buna göre akvaryumun kaçta kaçı boş kalmıştır?',
+          opts: [{ txt: '1 / 6', ok: false }, { txt: '1 / 4', ok: true }, { txt: '1 / 3', ok: false }, { txt: '3 / 4', ok: false }],
+          hint: 'Toplam hacim 5 × 3 × 4 = 60 br³. Boş kısım 60 − 45 = 15 br³. 15 / 60 kesrini sadeleştir!'
+        },
+        {
+          type: 'Eş Hacimli Kare Prizma',
+          dims: [6, 3, 2], filled: 36, sub: null,
+          q: 'Ayrıtları 6 br, 3 br ve 2 br olan dikdörtgenler prizması ile aynı hacme sahip bir kare prizmanın yüksekliği 4 br olduğuna göre, bu kare prizmanın bir taban ayrıtı kaç birimdir?',
+          opts: [{ txt: '2', ok: false }, { txt: '3', ok: true }, { txt: '4', ok: false }, { txt: '6', ok: false }],
+          hint: 'Verilen hacim 6 × 3 × 2 = 36 br³. Kare prizmanın taban alanı 36 ÷ 4 = 9 br² olduğuna göre taban ayrıtı kaçtır?'
+        }
+      ];
+
+      let qNum = 0, qStreak = 0, qAnswered = false, qHint = '';
+      function loadQuiz() {
+        const item = QUIZ_POOL[qNum % QUIZ_POOL.length];
+        qNum++;
+        qAnswered = false;
+        qHint = item.hint;
+        S.highlightSubCube = item.sub;
+        setDims(item.dims[0], item.dims[1], item.dims[2], item.filled);
+        setHideAns(true);
+
+        document.getElementById('q-type').textContent = item.type;
+        document.getElementById('q-text').textContent = item.q;
+        document.getElementById('q-fb').className = 'mfb-feedback';
+        document.getElementById('q-fb').textContent = '';
+
+        const optsEl = document.getElementById('q-opts');
+        optsEl.innerHTML = '';
+        const letters = ['A', 'B', 'C', 'D'];
+        item.opts.forEach((o, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'mfb-quiz-opt';
+          btn.innerHTML = `<span style="align-self:flex-start;font-size:0.7rem;color:var(--brand)">${letters[i]})</span><span class="tabular" style="font-size:0.95rem">${o.txt}</span>`;
+          btn.addEventListener('click', () => {
+            if (qAnswered) return;
+            qAnswered = true;
+            optsEl.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+            const fb = document.getElementById('q-fb');
+            if (o.ok) {
+              btn.classList.add('correct');
+              qStreak++;
+              shell.addScore(20, true);
+              syncPairedOutcome(20, true);
+              document.getElementById('q-streak').textContent = `Seri: ${qStreak}`;
+              fb.className = 'mfb-feedback ok';
+              fb.textContent = `✓ Doğru cevap! (+20 puan · Seri: ${qStreak})`;
+              shell.playSound('win');
+              shell.fireConfetti();
+              shell.setMascot('basari', 'Harikasın! Hacim ve katman mantığını tam kavradın.');
+            } else {
+              btn.classList.add('wrong');
+              qStreak = 0;
+              document.getElementById('q-streak').textContent = 'Seri: 0';
+              fb.className = 'mfb-feedback err';
+              fb.textContent = `✕ Yanlış. ${qHint}`;
+              shell.playSound('wrong');
+              shell.setMascot('pufnokta', qHint);
+            }
+          });
+          optsEl.appendChild(btn);
+        });
+        shell.setMascot('dusunen', '3B prizmayı çevirerek katmanları incele; cevabı bulduktan sonra şıkkını seç!');
+      }
+
+      document.getElementById('btn-q-hint').addEventListener('click', () => { shell.setMascot('pufnokta', qHint); shell.playSound('click'); });
+      document.getElementById('btn-q-next').addEventListener('click', loadQuiz);
+
+      function handleTabSwitch(id) {
+        const titles = { explore: 'Kat Kat Birim Küp Doldur', build: 'Hedef Hacim İnşa', tymm: 'Aynı Hacim–Farklı Prizma', quiz: 'LGS / Yazılı Ölçme' };
+        document.getElementById('left-title').textContent = titles[id];
+        clearInterval(animTimer);
+        S.highlightSubCube = null;
+        if (id === 'explore') {
+          setHideAns(false);
+          setDims(4, 3, 3, 12);
+          shell.setMascot('ogretmen', 'Serbest keşif modundasın! +1 Sıra ve +1 Kat ile prizmayı doldurup hacim bağıntısını gözlemle.');
+        } else if (id === 'build') {
+          loadBuildTask(bldIdx);
+        } else if (id === 'tymm') {
+          setHideAns(false);
+          loadTymmVol(tymmVol);
+        } else if (id === 'quiz') {
+          loadQuiz();
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        const w = stageEl.clientWidth, h = Math.max(stageEl.clientHeight, 1);
+        cam.aspect = w / h; cam.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      function loop() {
+        requestAnimationFrame(loop);
+        renderer.render(scene, cam);
+      }
+
+      // İlk açılış: 4×3×3 prizmada 1 kat (12 küp) dolu
+      setDims(4, 3, 3, 12);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -155,6 +155,7 @@
 
   // ---------------------------------------------------------------- ÖĞRENCİ
   const ARACLAR_OGRENCI = [
+    { ad: '7. Sınıf Matematik İnteraktif Atölyeleri', alt: 'MEB TYMM · 3B prizma açınımı, hacim doldurma, görünüm ve yansıma aynası', href: '/atolyeler.html', simge: 'kalem', renk: 'turuncu' },
     { ad: '3B Birim Küp Görünüm Atölyesi', alt: '7. sınıf Matematik · 3B inşa, 2B çizim, simetri ve LGS görevleri', href: '/gorunum-atolyesi.html', simge: 'kalem', renk: 'turuncu' },
     { ad: 'İngilizce kelime çalışması', alt: '5 ve 6. sınıf · kart, dinleme, test', href: '/kelime.html', simge: 'ses', renk: 'lacivert' },
     { ad: 'Arapça harf ve kelime', alt: 'Harfler, harekeler, kartlar', href: '/arapca.html', simge: 'kalem', renk: 'turkuaz' },
@@ -605,6 +606,7 @@
     { kod: 'calisma-kagidi', tur: 'Çalışma kâğıdı', ad: 'Çalışma kâğıtları', aciklama: 'Derste kullanmak için cevaplı ve cevapsız PDF.', simge: 'kalem', renk: 'yesil' },
     { kod: 'belgeler', ad: 'Resmî belgeler', aciklama: 'MEB, ÖDSGM, DÖGM ve ÖSYM kılavuzları ve tabloları.', simge: 'kitap', renk: 'lacivert', sayfa: '/belgeler.html' },
     { kod: 'tahta', ad: 'Akıllı tahta', aciklama: 'Kalem, renkler, kareli zemin; tarayıcıda çalışır.', simge: 'kalem', renk: 'sari', sayfa: '/tahta.html' },
+    { kod: 'atolyeler', ad: '7. Sınıf Matematik Atölyeleri', aciklama: 'MEB TYMM 30 öğrenme çıktısı vitrini: 3B prizma açınımı, hacim doldurma, görünüm ve yansıma laboratuvarları.', simge: 'kalem', renk: 'turuncu', sayfa: '/atolyeler.html' },
     { kod: 'gorunum-atolyesi', ad: '3B Birim Küp Atölyesi', aciklama: '7. sınıf Matematik (MAT.7.4.1): akıllı tahtaya uygun 3B inşa, canlı 2B görünümler ve simetri.', simge: 'kalem', renk: 'turuncu', sayfa: '/gorunum-atolyesi.html' },
     { kod: 'kpss', ad: 'KPSS hazırlık', aciklama: 'Öğretmen adayları için konu anlatımı ve testler.', simge: 'onay', renk: 'mor', sayfa: '/kpss.html' },
   ];
