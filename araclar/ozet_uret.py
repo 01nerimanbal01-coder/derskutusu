@@ -412,6 +412,8 @@ def sayfa_uret(o, dersler, icerikler, hafta_haritasi=None):
     ck_dugme = f'<a class="dugme" href="/{ck["goruntule"]}">Çalışma kâğıdı</a>' if ck else ''
     if o['ders'] == 'arapca' and o['sinif'] in (5, 6):
         ck_dugme += f'<a class="dugme" href="/arapca.html?s={o["sinif"]}">Harf ve kelime çalış</a>'
+    if o['ders'] == 'matematik' and o['sinif'] == 7 and o['hafta'] == 8:
+        ck_dugme += '<a class="dugme" href="/gorunum-atolyesi.html">🧊 3B Birim Küp Atölyesi</a>'
 
     # Hafta seçici şerit ve önceki/sonraki hafta kartları
     ders_haftalari = (hafta_haritasi or {}).get((o['sinif'], o['ders']), {})
