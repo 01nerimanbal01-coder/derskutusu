@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3B Birim Küp Görünüm Atölyesi — Mustafa Fatih Bal · Ders Kutusu</title>
+  <meta name="description" content="Mustafa Fatih Bal 3B Birim Küp Görünüm Atölyesi (7. Sınıf Matematik MAT.7.4.1): canlı 2B kareli/noktalı görünümler, simetri kanıtı, kat planı, görünümden inşa ve LGS görevleri." />
+  <link rel="canonical" href="https://derskutusu.com/gorunum-atolyesi.html" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <meta property="og:title" content="3B Birim Küp Görünüm Atölyesi — Mustafa Fatih Bal · Ders Kutusu" />
+  <meta property="og:description" content="7. Sınıf Matematik (MAT.7.4.1) etkileşimli 3B birim küp, canlı 2B görünüm, simetri ve LGS görev atölyesi." />
+  <meta property="og:url" content="https://derskutusu.com/gorunum-atolyesi.html" />
+  <meta property="og:type" content="website" />
+  <link rel="stylesheet" href="gorunum-atolyesi/style.css?v=20261211-1" />
+</head>
+<body>
+  <!-- ÜST STÜDYO ÇUBUĞU -->
+  <header class="topbar" role="banner">
+    <div class="brand-cluster">
+      <a class="dk-home-link" href="/" title="Ders Kutusu Ana Sayfasına Dön"><span aria-hidden="true">←</span><span>Ders Kutusu</span></a>
+      <img
+        src="gorunum-atolyesi/assets/mfb_logo.webp"
+        alt="Mustafa Fatih Bal Logosu"
+        class="brand-logo"
+        width="44"
+        height="44"
+        fetchpriority="high"
+      />
+      <div class="brand-text">
+        <h1 class="brand-title">3B Birim Küp Görünüm Atölyesi</h1>
+        <div class="brand-sub">
+          <span class="brand-owner">Mustafa Fatih Bal</span>
+          <span class="brand-sep" aria-hidden="true">•</span>
+          <span class="brand-code">7. Sınıf Matematik · MAT.7.4.1</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="mode-switcher" role="tablist" aria-label="Atölye modları">
+      <button class="mode-tab active" role="tab" aria-selected="true" data-mode="explore" id="tab-explore">
+        <span class="mode-ico" aria-hidden="true">🧊</span>
+        <span>Keşif &amp; İnşa</span>
+      </button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="draw" id="tab-draw">
+        <span class="mode-ico" aria-hidden="true">✏️</span>
+        <span>2B Görünüm Çiz</span>
+      </button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="build" id="tab-build">
+        <span class="mode-ico" aria-hidden="true">🏗️</span>
+        <span>Görünümden İnşa</span>
+      </button>
+      <button class="mode-tab" role="tab" aria-selected="false" data-mode="quiz" id="tab-quiz">
+        <span class="mode-ico" aria-hidden="true">🎯</span>
+        <span>Çoklu Görev</span>
+      </button>
+    </nav>
+
+    <div class="utility-cluster">
+      <div class="score-pill" id="score-pill" title="Toplam Görev Puanı">
+        <span class="score-star" aria-hidden="true">★</span>
+        <span id="global-score" class="tabular">0</span>
+        <span class="score-label">Puan</span>
+      </div>
+      <button class="icon-btn" id="btn-sound" aria-label="Sesi aç veya kapat" title="Ses Açık / Kapalı">
+        <span id="sound-icon" aria-hidden="true">🔊</span>
+      </button>
+      <button class="icon-btn" id="btn-theme" aria-label="Aydınlık veya koyu temaya geç" title="Aydınlık / Koyu Tema">
+        <span id="theme-icon" aria-hidden="true">🌙</span>
+      </button>
+      <button class="icon-btn" id="btn-fullscreen" aria-label="Tam ekran akıllı tahta modu" title="Tam Ekran (Akıllı Tahta)">
+        <span aria-hidden="true">⛶</span>
+      </button>
+      <button class="icon-btn" id="btn-help" aria-label="Kullanım kılavuzu ve kısayollar" title="Kılavuz ve Kısayollar">
+        <span aria-hidden="true">?</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ANA ÇALIŞMA ALANI -->
+  <main class="workspace" role="main">
+    <!-- 3B WEBGL SAHNESİ -->
+    <div id="canvas-stage" class="canvas-stage" aria-label="Üç boyutlu birim küp sahnesi">
+      <canvas id="confetti-canvas" class="confetti-canvas" aria-hidden="true"></canvas>
+    </div>
+
+    <!-- ÜST-ORTA CANLI DURUM VE 3B ANALİZ ŞERİDİ -->
+    <section class="stage-hud" aria-label="Sahne ölçüm ve görünüm göstergeleri">
+      <div class="view-badge" id="view-badge">
+        <span class="view-dot" id="view-dot" aria-hidden="true"></span>
+        <span id="view-title">3B İzometrik Görünüm</span>
+        <span class="view-metric tabular" id="view-metric">Sürükle &amp; Döndür</span>
+      </div>
+
+      <div class="stats-strip" aria-live="polite">
+        <span class="stat-chip">
+          <span class="stat-lbl">Birim Küp</span>
+          <strong id="stat-cubes" class="tabular">0</strong>
+        </span>
+        <span class="stat-chip" title="Ön-sağ izometrik bakışta arka sırada gizli kalan küpler">
+          <span class="stat-lbl">Gizli Küp</span>
+          <strong id="stat-hidden" class="tabular">0</strong>
+        </span>
+        <span class="stat-chip" title="Yapının dışa bakan toplam birim kare yüzeyi (MAT.7.4.2 köprüsü)">
+          <span class="stat-lbl">Yüzey</span>
+          <strong id="stat-surface" class="tabular">0 br²</strong>
+        </span>
+      </div>
+
+      <div class="fx-toggles" role="group" aria-label="Üç boyutlu inceleme araçları">
+        <button class="fx-btn" id="btn-xray" aria-pressed="false" title="Yarı saydam görünümle gizli küpleri gör">
+          <span aria-hidden="true">🔍</span> X-Ray
+        </button>
+        <button class="fx-btn" id="btn-layer-color" aria-pressed="false" title="Küpleri kat yüksekliğine göre renklendir">
+          <span aria-hidden="true">🌈</span> Kat Rengi
+        </button>
+        <button class="fx-btn" id="btn-proj-walls" aria-pressed="false" title="Arka, sol ve zemin perdelerine canlı izdüşüm yansıt">
+          <span aria-hidden="true">📐</span> İzdüşüm Perdesi
+        </button>
+      </div>
+    </section>
+
+    <!-- SOL PANEL: MODA GÖRE YAPI KÜTÜPHANESİ VEYA AKTİF GÖREV -->
+    <aside class="side-panel left-panel" id="left-panel" aria-label="Yapılar ve görev paneli">
+      <div class="panel-header">
+        <h2 class="panel-title" id="left-panel-title">Hazır Yapılar</h2>
+        <button class="panel-collapse-btn" id="btn-toggle-left" aria-label="Sol paneli gizle veya göster" title="Paneli Daralt / Aç">‹</button>
+      </div>
+
+      <div class="panel-body" id="left-panel-body">
+        <!-- MOD 1: KEŞİF & İNŞA İÇERİĞİ -->
+        <div class="mode-pane active" id="pane-explore">
+          <div class="section-label">MEB Ders Kitabı Örnekleri</div>
+          <div class="preset-grid" id="preset-grid-meb"></div>
+
+          <div class="section-label">Seviyeli Özgün Yapılar</div>
+          <div class="preset-grid" id="preset-grid-custom"></div>
+
+          <div class="section-label">Rastgele Yapı Üret</div>
+          <div class="random-row">
+            <button class="mini-btn" data-rand="easy">Kolay</button>
+            <button class="mini-btn" data-rand="medium">Orta</button>
+            <button class="mini-btn" data-rand="hard">Zor</button>
+          </div>
+
+          <div class="slicer-box">
+            <div class="slicer-head">
+              <label for="layer-slice" class="section-label" style="margin:0">Kat Dilimleyici</label>
+              <span id="layer-slice-val" class="tabular slicer-val">Tümü (5)</span>
+            </div>
+            <input type="range" id="layer-slice" min="1" max="5" value="5" step="1" />
+          </div>
+        </div>
+
+        <!-- MOD 2: 2B GÖRÜNÜM ÇİZ -->
+        <div class="mode-pane" id="pane-draw">
+          <div class="mission-top">
+            <span class="mission-badge" id="draw-level-badge">Görev 1 / 8</span>
+            <div class="paper-toggle" role="group" aria-label="Kâğıt türü">
+              <button class="paper-btn active" data-paper="grid">Kareli</button>
+              <button class="paper-btn" data-paper="dot">Noktalı</button>
+            </div>
+          </div>
+          <p class="mission-prompt" id="draw-prompt">
+            Verilen yapının <strong>Önden</strong> görünümünü aşağıdaki kareli zeminde boyayarak çiz.
+          </p>
+
+          <div class="draw-board-wrap">
+            <div class="draw-axis-top" id="draw-axis-top">ÜST</div>
+            <div class="draw-board" id="draw-board" role="grid" aria-label="Beşe beş görünüm çizim ızgarası"></div>
+            <div class="draw-axis-bottom" id="draw-axis-bottom">ZEMİN (SOL → SAĞ)</div>
+          </div>
+
+          <div class="draw-legend" id="draw-legend" hidden>
+            <span><i class="leg-box leg-ok"></i> Doğru</span>
+            <span><i class="leg-box leg-miss"></i> Eksik</span>
+            <span><i class="leg-box leg-extra"></i> Fazla</span>
+          </div>
+
+          <div class="mission-feedback" id="draw-feedback" aria-live="polite"></div>
+
+          <div class="mission-actions">
+            <button class="primary-btn" id="btn-draw-check">Kontrol Et</button>
+            <button class="secondary-btn" id="btn-draw-clear">Temizle</button>
+            <button class="secondary-btn" id="btn-draw-hint">İpucu</button>
+            <button class="accent-btn" id="btn-draw-next">Yeni Görev →</button>
+          </div>
+        </div>
+
+        <!-- MOD 3: GÖRÜNÜMDEN 3B İNŞA (MAT.7.4.1-a + TYMM EN AZ KÜP) -->
+        <div class="mode-pane" id="pane-build">
+          <div class="mission-top">
+            <span class="mission-badge" id="build-level-badge">İnşa 1 / 10</span>
+            <span class="diff-pill" id="build-diff-pill">Kolay</span>
+          </div>
+          <p class="mission-prompt" id="build-prompt">
+            Aşağıdaki <strong>Önden, Sağdan ve Üstten</strong> görünümleri sağlayan 3B yapıyı işaretli 3×3 zemin alanına inşa et!
+          </p>
+
+          <div class="target-views-grid">
+            <div class="target-view-card" id="tv-front">
+              <div class="tv-head">
+                <span class="dir-tag dir-front">Önden</span>
+                <span class="tv-status" id="tv-status-front">○</span>
+              </div>
+              <div class="tv-svg" id="tv-svg-front"></div>
+            </div>
+            <div class="target-view-card" id="tv-right">
+              <div class="tv-head">
+                <span class="dir-tag dir-right">Sağdan</span>
+                <span class="tv-status" id="tv-status-right">○</span>
+              </div>
+              <div class="tv-svg" id="tv-svg-right"></div>
+            </div>
+            <div class="target-view-card" id="tv-top">
+              <div class="tv-head">
+                <span class="dir-tag dir-top">Üstten</span>
+                <span class="tv-status" id="tv-status-top">○</span>
+              </div>
+              <div class="tv-svg" id="tv-svg-top"></div>
+            </div>
+          </div>
+
+          <div class="tymm-min-card" id="tymm-min-card">
+            <div class="tymm-row">
+              <span>Senin Küp Sayın</span>
+              <strong id="build-cur-cubes" class="tabular">0</strong>
+            </div>
+            <div class="tymm-row">
+              <span>TYMM En Az Küp Hedefi</span>
+              <strong id="build-min-cubes" class="tabular">—</strong>
+            </div>
+            <div class="tymm-row">
+              <span>Olası Aralık</span>
+              <strong id="build-range-cubes" class="tabular">—</strong>
+            </div>
+          </div>
+
+          <div class="mission-feedback" id="build-feedback" aria-live="polite"></div>
+
+          <div class="mission-actions">
+            <button class="primary-btn" id="btn-build-check">Yapıyı Kontrol Et</button>
+            <button class="secondary-btn" id="btn-build-hint">İpucu</button>
+            <button class="secondary-btn" id="btn-build-solve" title="Örnek çözümü 3B sahnede göster">Örnek Çözüm</button>
+            <button class="accent-btn" id="btn-build-next">Sonraki →</button>
+          </div>
+        </div>
+
+        <!-- MOD 4: ÇOKLU DEĞERLENDİRME GÖREVİ -->
+        <div class="mode-pane" id="pane-quiz">
+          <div class="mission-top">
+            <span class="mission-badge" id="quiz-type-badge">Görsel 2B Şık</span>
+            <span class="streak-pill tabular" id="quiz-streak">Seri: 0</span>
+          </div>
+          <p class="mission-prompt" id="quiz-question">Soru hazırlanıyor…</p>
+          <div class="quiz-extra-visual" id="quiz-extra-visual" hidden></div>
+          <div class="quiz-options" id="quiz-options"></div>
+          <div class="mission-feedback" id="quiz-feedback" aria-live="polite"></div>
+          <div class="mission-actions">
+            <button class="secondary-btn" id="btn-quiz-hint">İpucu</button>
+            <button class="accent-btn" id="btn-quiz-next">Sonraki Soru →</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- SAĞ PANEL: CANLI 2B GÖRÜNÜMLER / SİMETRİ / KAT PLANI -->
+    <aside class="side-panel right-panel" id="right-panel" aria-label="İki boyutlu görünümler, simetri ve kat planı">
+      <div class="panel-header">
+        <button class="panel-collapse-btn" id="btn-toggle-right" aria-label="Sağ paneli gizle veya göster" title="Paneli Daralt / Aç">›</button>
+        <div class="right-tabs" role="tablist" aria-label="İnceleme sekmeleri">
+          <button class="rtab active" role="tab" aria-selected="true" data-rtab="views">2B Görünüm</button>
+          <button class="rtab" role="tab" aria-selected="false" data-rtab="symmetry">Simetri</button>
+          <button class="rtab" role="tab" aria-selected="false" data-rtab="matplan">Kat Planı</button>
+        </div>
+      </div>
+
+      <div class="panel-body">
+        <!-- SEKME 1: 6 CANLI 2B GÖRÜNÜM -->
+        <div class="rtab-pane active" id="rp-views">
+          <div class="rp-toolbar">
+            <div class="paper-toggle" role="group" aria-label="2B kâğıt türü">
+              <button class="paper-btn-2 active" data-paper2="grid">Kareli</button>
+              <button class="paper-btn-2" data-paper2="dot">Noktalı</button>
+            </div>
+            <button class="mini-toggle" id="btn-hide-views" aria-pressed="false" title="Sınıfta öğrencilere sormak için 2B görünümleri gizle">
+              👁️ Gizle
+            </button>
+          </div>
+
+          <div class="views-2d-grid" id="views-2d-grid">
+            <button class="v2d-card" data-view="front">
+              <div class="v2d-head"><span class="dir-tag dir-front">Ön</span><span class="v2d-cnt tabular" id="cnt-front">0</span></div>
+              <div class="v2d-canvas" id="svg-front"></div>
+            </button>
+            <button class="v2d-card" data-view="back">
+              <div class="v2d-head"><span class="dir-tag dir-back">Arka</span><span class="v2d-cnt tabular" id="cnt-back">0</span></div>
+              <div class="v2d-canvas" id="svg-back"></div>
+            </button>
+            <button class="v2d-card" data-view="right">
+              <div class="v2d-head"><span class="dir-tag dir-right">Sağ</span><span class="v2d-cnt tabular" id="cnt-right">0</span></div>
+              <div class="v2d-canvas" id="svg-right"></div>
+            </button>
+            <button class="v2d-card" data-view="left">
+              <div class="v2d-head"><span class="dir-tag dir-left">Sol</span><span class="v2d-cnt tabular" id="cnt-left">0</span></div>
+              <div class="v2d-canvas" id="svg-left"></div>
+            </button>
+            <button class="v2d-card" data-view="top">
+              <div class="v2d-head"><span class="dir-tag dir-top">Üst</span><span class="v2d-cnt tabular" id="cnt-top">0</span></div>
+              <div class="v2d-canvas" id="svg-top"></div>
+            </button>
+            <button class="v2d-card" data-view="bottom">
+              <div class="v2d-head"><span class="dir-tag dir-bottom">Alt</span><span class="v2d-cnt tabular" id="cnt-bottom">0</span></div>
+              <div class="v2d-canvas" id="svg-bottom"></div>
+            </button>
+          </div>
+          <p class="panel-footnote">Herhangi bir 2B karta tıklayarak 3B kamerayı doğrudan o yöne hizalayabilirsin.</p>
+        </div>
+
+        <!-- SEKME 2: SİMETRİ LABORATUVARI (MAT.7.4.1-b / OB4) -->
+        <div class="rtab-pane" id="rp-symmetry">
+          <p class="sym-intro">
+            Karşıt yönlerden görünümler birbirinin <strong>ayna simetriğidir</strong> ve görünen kare sayıları daima eşittir.
+          </p>
+          <button class="primary-btn full-w" id="btn-sym-fold" aria-pressed="false">
+            🪞 Ayna Ekseniyle Katla &amp; Kanıtla
+          </button>
+
+          <div class="sym-pairs">
+            <div class="sym-pair" data-axis="h">
+              <div class="sym-title">Ön ↔ Arka <small>(Yatay Ayna)</small></div>
+              <div class="sym-row">
+                <div class="sym-box" id="sym-front"></div>
+                <div class="sym-mirror-line" aria-hidden="true"></div>
+                <div class="sym-box sym-flip-h" id="sym-back"></div>
+              </div>
+            </div>
+
+            <div class="sym-pair" data-axis="h">
+              <div class="sym-title">Sağ ↔ Sol <small>(Yatay Ayna)</small></div>
+              <div class="sym-row">
+                <div class="sym-box" id="sym-right"></div>
+                <div class="sym-mirror-line" aria-hidden="true"></div>
+                <div class="sym-box sym-flip-h" id="sym-left"></div>
+              </div>
+            </div>
+
+            <div class="sym-pair" data-axis="v">
+              <div class="sym-title">Üst ↔ Alt <small>(Dikey Ayna)</small></div>
+              <div class="sym-row">
+                <div class="sym-box" id="sym-top"></div>
+                <div class="sym-mirror-line" aria-hidden="true"></div>
+                <div class="sym-box sym-flip-v" id="sym-bottom"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEKME 3: KAT PLANI (MAT PLAN — YÜKSEKLİK HARİTASI) -->
+        <div class="rtab-pane" id="rp-matplan">
+          <p class="sym-intro">
+            Her hücre o sütundaki üst üste <strong>birim küp sayısını</strong> gösterir. Sol tık küp ekler, sağ tık eksiltir.
+          </p>
+          <div class="mat-wrapper">
+            <div class="mat-top-lbl">ARKA (−Z)</div>
+            <div class="mat-grid-area">
+              <div class="mat-grid" id="mat-grid"></div>
+              <div class="mat-right-max" id="mat-right-max" title="Her satırdaki en büyük yükseklik = Sağdan görünüm yüksekliği"></div>
+            </div>
+            <div class="mat-bottom-max" id="mat-bottom-max" title="Her sütundaki en büyük yükseklik = Önden görünüm yüksekliği"></div>
+            <div class="mat-bot-lbl">ÖN (+Z) • Mavi: Önden maks · Yeşil: Sağdan maks</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- DİKEY KAMERA YÖN ÇUBUĞU -->
+    <nav class="camera-rail" aria-label="Kamera yönleri">
+      <span class="rail-title">BAKIŞ</span>
+      <button class="cam-btn active" data-cam="iso" title="3B İzometrik Serbest Bakış (Tuş: 0)">
+        <span class="cam-dot dot-iso"></span>3B
+      </button>
+      <button class="cam-btn" data-cam="front" title="Önden Tam Dik Görünüm (Tuş: 1)">
+        <span class="cam-dot dot-front"></span>Ön
+      </button>
+      <button class="cam-btn" data-cam="back" title="Arkadan Tam Dik Görünüm (Tuş: 2)">
+        <span class="cam-dot dot-back"></span>Arka
+      </button>
+      <button class="cam-btn" data-cam="right" title="Sağdan Tam Dik Görünüm (Tuş: 3)">
+        <span class="cam-dot dot-right"></span>Sağ
+      </button>
+      <button class="cam-btn" data-cam="left" title="Soldan Tam Dik Görünüm (Tuş: 4)">
+        <span class="cam-dot dot-left"></span>Sol
+      </button>
+      <button class="cam-btn" data-cam="top" title="Üstten Tam Dik Görünüm (Tuş: 5)">
+        <span class="cam-dot dot-top"></span>Üst
+      </button>
+      <button class="cam-btn" data-cam="bottom" title="Alttan Tam Dik Görünüm (Tuş: 6)">
+        <span class="cam-dot dot-bottom"></span>Alt
+      </button>
+      <div class="rail-divider"></div>
+      <button class="cam-mini-btn" id="btn-zoom-in" aria-label="Yakınlaştır" title="Yakınlaştır (+)">+</button>
+      <button class="cam-mini-btn" id="btn-zoom-out" aria-label="Uzaklaştır" title="Uzaklaştır (−)">−</button>
+      <button class="cam-mini-btn" id="btn-cam-reset" aria-label="Kamerayı sıfırla" title="Kamerayı Sıfırla">↺</button>
+    </nav>
+
+    <!-- MUSTAFA FATİH BAL ETKİLEŞİMLİ MASKOT REHBERİ (ÇERÇEVESİZ ŞEFFAF KARAKTER + ORGANİK BALON) -->
+    <section class="mascot-guide" id="mascot-guide" aria-label="Mustafa Fatih Bal Rehber Maskotu">
+      <button class="mascot-minimized-pill" id="btn-mascot-open" hidden aria-label="Mustafa Fatih Bal rehberini aç">
+        <img src="gorunum-atolyesi/assets/mfb_logo.webp" alt="" width="34" height="34" />
+        <span>MFB Rehber</span>
+      </button>
+
+      <div class="mascot-stage" id="mascot-stage">
+        <img
+          id="mascot-img"
+          src="gorunum-atolyesi/assets/maskot_ogretmen.webp"
+          alt="Mustafa Fatih Bal Matematik Öğretmeni Maskotu"
+          class="mascot-figure"
+          width="112"
+          height="200"
+        />
+        <div class="speech-bubble" id="speech-bubble" role="status" aria-live="polite">
+          <div class="bubble-head">
+            <span class="bubble-author">Mustafa Fatih Bal</span>
+            <div class="bubble-controls">
+              <button class="bubble-chip" id="btn-next-tip" title="Yeni bir MAT.7.4.1 püf noktası gör">Püf Nokta</button>
+              <button class="bubble-close" id="btn-mascot-min" aria-label="Maskotu küçült" title="Küçült">−</button>
+            </div>
+          </div>
+          <p class="bubble-text" id="bubble-text">
+            Hoş geldin! Zemine tıklayarak birim küp ekleyebilir, sağdaki canlı 2B kareli görünümleri ve simetri ilişkisini anında inceleyebilirsin.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ALT İNŞA ARAÇ ÇUBUĞU -->
+    <footer class="build-dock" id="build-dock" role="toolbar" aria-label="Birim küp inşa araçları">
+      <div class="tool-group">
+        <button class="tool-btn active" id="tool-add" data-tool="add" title="Küp Ekle (Tuş: E)">
+          <span aria-hidden="true">＋</span> Küp Ekle
+        </button>
+        <button class="tool-btn" id="tool-del" data-tool="del" title="Küp Sil (Tuş: S veya Sağ Tık)">
+          <span aria-hidden="true">－</span> Küp Sil
+        </button>
+        <button class="tool-btn" id="tool-paint" data-tool="paint" title="Mevcut Küpü Boya (Tuş: B)">
+          <span aria-hidden="true">🎨</span> Boya
+        </button>
+      </div>
+
+      <div class="dock-sep" aria-hidden="true"></div>
+
+      <div class="color-palette" id="color-palette" role="radiogroup" aria-label="Küp rengi"></div>
+
+      <div class="dock-sep" aria-hidden="true"></div>
+
+      <div class="action-group">
+        <button class="dock-icon-btn" id="btn-undo" aria-label="Geri al" title="Geri Al (Ctrl/Cmd + Z)">↩</button>
+        <button class="dock-icon-btn" id="btn-redo" aria-label="İleri al" title="İleri Al (Ctrl/Cmd + Y)">↪</button>
+        <button class="dock-icon-btn danger" id="btn-clear" aria-label="Tüm küpleri temizle" title="Sahneyi Temizle">🧹</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- BİLDİRİM TOAST -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- KULLANIM KILAVUZU VE KISAYOLLAR MODALI -->
+  <div class="modal-backdrop" id="help-modal" hidden role="dialog" aria-modal="true" aria-labelledby="help-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-brand">
+          <img src="gorunum-atolyesi/assets/mfb_logo.webp" alt="" width="38" height="38" />
+          <div>
+            <h2 id="help-modal-title">Mustafa Fatih Bal • 3B Görünüm Atölyesi Kılavuzu</h2>
+            <p class="modal-sub">7. Sınıf Matematik · MAT.7.4.1 (Eş Küplerle Oluşturulan Yapılar ve Görünümleri)</p>
+          </div>
+        </div>
+        <button class="modal-close" id="btn-help-close" aria-label="Kılavuzu kapat">✕</button>
+      </div>
+      <div class="modal-grid">
+        <div class="help-block">
+          <h3>🎮 3B Sahne Kontrolleri</h3>
+          <ul>
+            <li><strong>Sol Tık:</strong> Aktif araca göre birim küp ekle, sil veya boya.</li>
+            <li><strong>Sağ Tık (Küp üstüne):</strong> Hızlı küp silme.</li>
+            <li><strong>Sürükle:</strong> 3B yapıyı her açıdan serbestçe döndür.</li>
+            <li><strong>Tekerlek / + −:</strong> Yakınlaştır ve uzaklaştır.</li>
+          </ul>
+        </div>
+        <div class="help-block">
+          <h3>📚 4 Öğrenme Modu</h3>
+          <ul>
+            <li><strong>Keşif &amp; İnşa:</strong> 12 hazır yapı, canlı 2B kareli/noktalı görünümler, Simetri kanıtı, Kat Planı ve İzdüşüm Perdesi.</li>
+            <li><strong>2B Görünüm Çiz:</strong> 3B yapının istenen yön görünümünü kareli veya noktalı zeminde çiz.</li>
+            <li><strong>Görünümden İnşa:</strong> Verilen Ön, Sağ, Üst görünümlerden 3B yapı kur ve <em>En Az Küp</em> yıldızını kazan!</li>
+            <li><strong>Çoklu Görev:</strong> LGS tarzı görsel şıklar, yön bulma ve <em>"Hangi küp çıkarılırsa görünüm değişmez?"</em> soruları.</li>
+          </ul>
+        </div>
+        <div class="help-block">
+          <h3>⌨️ Klavye Kısayolları</h3>
+          <ul>
+            <li><code>0</code>: 3B İzometrik · <code>1–6</code>: Ön, Arka, Sağ, Sol, Üst, Alt</li>
+            <li><code>E</code>: Küp Ekle · <code>S</code>: Küp Sil · <code>B</code>: Boya</li>
+            <li><code>X</code>: X-Ray · <code>P</code>: İzdüşüm Perdesi</li>
+            <li><code>Ctrl/Cmd + Z</code> / <code>Y</code>: Geri Al / İleri Al</li>
+          </ul>
+        </div>
+        <div class="help-block">
+          <h3>🏫 Akıllı Tahta İpucu</h3>
+          <ul>
+            <li>Sağ paneldeki <strong>👁️ Gizle</strong> düğmesiyle 2B görünümleri kapatıp öğrencilere tahmin yaptırabilir, tek tıkla açabilirsiniz.</li>
+            <li>Üstteki <strong>🌙 / ☀️</strong> düğmesiyle sınıf ışığına göre Aydınlık veya Koyu temaya geçebilirsiniz.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="gorunum-atolyesi/vendor/three.min.js?v=20261211-1"></script>
+  <script src="gorunum-atolyesi/app.js?v=20261211-1"></script>
+</body>
+</html>
