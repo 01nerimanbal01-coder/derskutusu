@@ -397,14 +397,7 @@ const Plan = (() => {
         target: '_blank',
         rel: 'noopener',
         title: 'Bu günlük planı WhatsApp zümre grubunda paylaş',
-      }, '🟢 Planı WhatsApp’ta Paylaş'),
-      el('a', {
-        sinif: 'plan-paylas-bag',
-        href: 'https://www.instagram.com/derskutusuinfo/',
-        target: '_blank',
-        rel: 'noopener',
-        title: '@derskutusuinfo Instagram hesabını takip et',
-      }, '📸 @derskutusuinfo →'));
+      }, '🟢 Planı WhatsApp’ta Paylaş'));
 
     let haftaOnizleme = $('#p-hafta-onizleme', kutu);
     if (!haftaOnizleme) {
@@ -471,24 +464,13 @@ const Plan = (() => {
         },
       }, 'Sonraki ›');
 
-      const igHaftaBtn = el('button', {
-        type: 'button',
-        sinif: 'agac-hizli-dugme ig-kart plan-hafta-yon',
-        title: '@derskutusuinfo Instagram bilgi kartını önizle',
-        onclick: () => {
-          if (window.dkIgKartAc) {
-            window.dkIgKartAc(sinif, p.ders, `${sinif}. Sınıf ${p.dersAd} · ${seciliNo}. Hafta`, [Math.min(14, Math.max(1, Number(seciliNo) || 1))]);
-          }
-        },
-      }, simge('instagram'), el('span', {}, 'IG Özeti'));
-
       haftaCiz();
       haftaOnizleme.replaceChildren(
         el('div', { sinif: 'plan-hafta-ust' },
           el('div', {},
             el('span', { sinif: 'ust-baslik' }, 'Haftalık kazanım & içerik önizleme'),
             el('h3', { sinif: 'plan-alt-baslik' }, 'Tek hafta seç, incele veya yalnız o haftayı indir')),
-          el('div', { sinif: 'plan-hafta-araclar' }, oncekiBtn, secSelect, sonrakiBtn, sinif < 5 ? null : igHaftaBtn, haftaIndirBtn)),
+          el('div', { sinif: 'plan-hafta-araclar' }, oncekiBtn, secSelect, sonrakiBtn, haftaIndirBtn)),
         detayKutu);
     }).catch(() => { haftaOnizleme.replaceChildren(); });
 
@@ -506,7 +488,7 @@ const Plan = (() => {
       zumreBar = el('div', { id: 'p-zumre-bar', sinif: 'plan-zumre-bar' });
       $('#p-durum').after(zumreBar);
     }
-    const paylasMetin = `${tamAd(p)} 2026-2027 Günlük Ders Planı (Word & PDF) — Ders Kutusu (@derskutusuinfo): ${planPaylasUrl}`;
+    const paylasMetin = `${tamAd(p)} 2026-2027 Günlük Ders Planı (Word & PDF) — Ders Kutusu: ${planPaylasUrl}`;
     zumreBar.replaceChildren(
       el('button', {
         type: 'button',
@@ -519,26 +501,7 @@ const Plan = (() => {
             window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent(paylasMetin), '_blank');
           }
         },
-      }, '🟢 Zümre & Okul Grubuyla Paylaş'),
-      ...(hedefSinif < 5 ? [] : [
-        el('button', {
-          type: 'button',
-          sinif: 'dugme plan-ig-seri-btn',
-          title: 'Bu dersin 1–8. hafta Instagram konu kartlarını ekranda incele',
-          onclick: () => {
-            if (typeof window.dkIgKartAc === 'function') {
-              window.dkIgKartAc(hedefSinif, p.ders, `${hedefSinif}. Sınıf ${p.dersAd} · Instagram Konu Kartları`, [1, 2, 3, 4, 5, 6, 7, 8]);
-            }
-          },
-        }, simge('instagram'), el('span', {}, '📸 Bu Dersin IG Kart Serisi')),
-      ]),
-      el('a', {
-        sinif: 'dugme plan-ig-profil-btn',
-        href: 'https://www.instagram.com/derskutusuinfo/',
-        target: '_blank',
-        rel: 'noopener',
-        title: '@derskutusuinfo Instagram hesabını takip et',
-      }, '📸 @derskutusuinfo Takip Et →')
+      }, '🟢 Zümre & Okul Grubuyla Paylaş')
     );
 
     onizle();

@@ -338,7 +338,7 @@
       style: 'background:#25d366;color:#fff;border-color:#25d366;font-weight:700;',
       title: 'Çalışma ilerlemenizi WhatsApp’ta paylaşın',
       onclick: (e) => {
-        const metin = `📚 ${n}. Sınıf ${ad} dersinde çalışma ilerlemem: ${ilerlemeMetin.textContent} (${ilerlemeYuzde.textContent}) — Ders Kutusu (@derskutusuinfo): ${location.href}`;
+        const metin = `📚 ${n}. Sınıf ${ad} dersinde çalışma ilerlemem: ${ilerlemeMetin.textContent} (${ilerlemeYuzde.textContent}) — Ders Kutusu: ${location.href}`;
         if (typeof window.dkSayfaPaylas === 'function') {
           window.dkSayfaPaylas(e.currentTarget, metin);
         } else {

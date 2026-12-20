@@ -41,16 +41,11 @@
     $('#a-ilerleme').textContent=`${n} / ${words().length}`;
     $('#a-cubuk').style.width=`${100*n/words().length}%`;
     const ilKutu=$('.kelime-ilerleme');
-    if(ilKutu&&!$('.a-ust-ig-btn',ilKutu)){
+    if(ilKutu&&!$('.a-ust-wa-btn',ilKutu)){
       ilKutu.append(
-        el('button',{type:'button',sinif:'cip-dugme a-ust-ig-btn',onclick:()=>{
-          const dKod=state.grade>=11?'mesleki-arapca':'arapca';
-          const h=Math.min(14,Math.max(1,Number(state.topic)||1));
-          if(window.dkIgKartAc)window.dkIgKartAc(state.grade,dKod,`${state.grade}. Sınıf Arapça · ${topic().ad}`,[h,Math.min(14,h+1)]);
-        }},'📸 IG Kartı'),
         el('button',{type:'button',sinif:'cip-dugme a-ust-wa-btn',onclick:(e)=>window.dkSayfaPaylas&&window.dkSayfaPaylas(
           e.currentTarget,
-          `🕌 ${state.grade}. Sınıf Arapça (${topic().ad}) harf ve kelime çalışması — @derskutusuinfo Instagram sayfasını takip ederek çalış:`
+          `🕌 ${state.grade}. Sınıf Arapça (${topic().ad}) harf ve kelime çalışması — Ders Kutusu:`
         )},'🟢 Paylaş'));
     }
   }
@@ -161,22 +156,12 @@
     cizListe();
   }
   function igPaylasSatir(){
-    const hafta=Math.min(14,Math.max(1,Number(state.topic)||1));
-    const dKod=state.grade>=11?'mesleki-arapca':'arapca';
-    const igBtn=button(`📸 ${state.grade}. Sınıf Arapça IG Kartları`,()=>{
-      if(typeof window.dkIgKartAc==='function'){
-        window.dkIgKartAc(state.grade,dKod,`${state.grade}. Sınıf Arapça · ${topic().ad}`,[hafta,Math.min(14,hafta+1)]);
-      }else{
-        window.open('https://www.instagram.com/derskutusuinfo/','_blank','noopener');
-      }
-    },'dugme dk-ig-onizle-btn');
-    const takipBag=el('a',{sinif:'dugme dk-ig-takip-btn',href:'https://www.instagram.com/derskutusuinfo/',target:'_blank',rel:'noopener'},'@derskutusuinfo Takip Et →');
     const waBtn=button('🟢 WhatsApp\'ta Paylaş',(e)=>{
       if(typeof window.dkSayfaPaylas==='function'){
-        window.dkSayfaPaylas(e.currentTarget,`🕌 ${state.grade}. Sınıf Arapça (${topic().ad}) harf ve kelime çalışmasını tamamladım! @derskutusuinfo Instagram sayfasını takip et ve sen de dene:`);
+        window.dkSayfaPaylas(e.currentTarget,`🕌 ${state.grade}. Sınıf Arapça (${topic().ad}) harf ve kelime çalışmasını tamamladım! Sen de dene — Ders Kutusu:`);
       }
     },'dk-ig-paylas-btn');
-    return el('div',{sinif:'k-dugmeler',style:'margin-top:.6rem;justify-content:center;flex-wrap:wrap'},igBtn,takipBag,waBtn);
+    return el('div',{sinif:'k-dugmeler',style:'margin-top:.6rem;justify-content:center;flex-wrap:wrap'},waBtn);
   }
   function quiz(){const qs=mix(words()).slice(0,10),slots=plannedSlots(qs.length);let i=0,score=0;const box=el('div',{});alan.append(box);
     function next(){box.replaceChildren();if(i===qs.length){box.append(el('h3',{},`${qs.length} soruda ${score} doğru`),button('Yeni test',draw),igPaylasSatir());return;}const w=qs[i],fb=el('p',{role:'status',sinif:'etk-geri'}),row=el('div',{sinif:'etk-secenekler'});let answered=false;

@@ -96,11 +96,6 @@
         el('a', { href: `/ogrenci.html?sinif=${sinif}&ders=${encodeURIComponent(ders)}` }, 'Dersin Konu Özetleri & Çalışma Kâğıtları →'), ' · ',
         el('button', {
           type: 'button',
-          sinif: 'agac-hizli-dugme ig-kart',
-          onclick: () => window.dkIgKartAc && window.dkIgKartAc(sinif, ders, `${sinif}. Sınıf ${ad} · Yazılıya Hazırlık`, [1, 2, 3, 4]),
-        }, simge('instagram'), el('span', {}, '📸 Yazılı IG Özeti')), ' ',
-        el('button', {
-          type: 'button',
           sinif: 'dk-ig-paylas-btn asds-wa-btn',
           onclick: (e) => window.dkSayfaPaylas && window.dkSayfaPaylas(e.currentTarget),
         }, '🟢 WhatsApp’ta Paylaş')),
@@ -115,19 +110,14 @@
     const hazirKagit = Boolean(kagit?.tablolar?.[anahtar] || kagit?.ulke?.[anahtar]);
     const aciklama1 = $('.yd-aciklama', ana);
     const yDugmeler = $('#y-dugmeler', ana);
-    if (yDugmeler && !$('.yd-senaryo-ig-btn', yDugmeler)) {
+    if (yDugmeler && !$('.dk-ig-paylas-btn', yDugmeler)) {
       yDugmeler.append(
-        el('button', {
-          type: 'button',
-          sinif: 'dugme yd-senaryo-ig-btn',
-          onclick: () => window.dkIgKartAc && window.dkIgKartAc(sinif, ders, `${sinif}. Sınıf ${ad} · Ortak Yazılı Hazırlık`, [1, 2, 3, 4, 5, 6]),
-        }, '📸 Yazılı IG Kartları (1–6. Hafta)'),
         el('button', {
           type: 'button',
           sinif: 'dugme dk-ig-paylas-btn',
           onclick: (e) => window.dkSayfaPaylas && window.dkSayfaPaylas(
             e.currentTarget,
-            `📝 ${sinif}. Sınıf ${ad} 1. Dönem Ortak Yazılı Senaryoları, Öğrenci Kâğıtları ve Cevap Anahtarları — @derskutusuinfo Instagram sayfasını takip ederek hemen indir:`
+            `📝 ${sinif}. Sınıf ${ad} 1. Dönem Ortak Yazılı Senaryoları, Öğrenci Kâğıtları ve Cevap Anahtarları — Ders Kutusu:`
           ),
         }, '🟢 Senaryoyu Paylaş'));
     }

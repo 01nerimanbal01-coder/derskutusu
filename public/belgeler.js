@@ -41,7 +41,7 @@ function belgeKarti(b, dersler, grupAd) {
       title: 'Bu resmî belgeyi WhatsApp’ta paylaş',
       onclick: () => {
         const hedef = b.goruntule ? `${location.origin}/${b.goruntule}` : b.dosya ? `${location.origin}/${b.dosya}` : (b.baglanti || location.href);
-        const metin = `📄 ${b.baslik} — Ders Kutusu (@derskutusuinfo):\n${hedef}`;
+        const metin = `📄 ${b.baslik} — Ders Kutusu:\n${hedef}`;
         window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(metin)}`, '_blank', 'noopener');
       },
     }, '🟢 Paylaş')));

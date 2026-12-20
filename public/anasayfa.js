@@ -226,9 +226,7 @@
         el('a', { sinif: 'cds-hap', 'data-renk': 'turuncu', href: '/planlar.html?sinif=1' },
           simge('takvim'), el('b', {}, '1–12. Sınıf Günlük Planlar')),
         el('a', { sinif: 'cds-hap', 'data-renk': 'mor', href: '/sinav.html#net-hesaplayici' },
-          simge('pusula'), el('b', {}, 'LGS & YKS Net Hesaplayıcı')),
-        el('a', { sinif: 'cds-hap cds-hap-ig', 'data-renk': 'pembe', href: 'https://www.instagram.com/derskutusuinfo/', target: '_blank', rel: 'noopener', title: '@derskutusuinfo Instagram hesabını takip et' },
-          simge('instagram'), el('b', {}, '@derskutusuinfo')));
+          simge('pusula'), el('b', {}, 'LGS & YKS Net Hesaplayıcı')));
       const smBas = merkez.querySelector('.sm-bas');
       if (smBas) smBas.after(serit);
     }
@@ -421,34 +419,19 @@
         liste.replaceChildren(el('div', { sinif: 'bh-bos' }, el('p', {}, `${hafta}. haftanın konu anlatımları hazırlanıyor.`), tumu));
         return;
       }
-      const igHaftaDugme = (hafta <= 14 && ana.length) ? el('button', {
-        type: 'button',
-        sinif: 'dugme dk-ig-onizle-btn',
-        onclick: () => {
-          if (window.dkIgHikayeAc && window.dkSosyalKartYolu) {
-            const kartlar = ana.map((i) => ({
-              gorsel: window.dkSosyalKartYolu(sinif, i.ders, hafta),
-              etiket: `${sinif}. Sınıf ${dersler.dersler[i.ders] || i.ders} · ${hafta}. Hafta: ${konuAdi(i.baslik) || i.baslik} (@derskutusuinfo)`,
-            }));
-            window.dkIgHikayeAc(`${sinif}. Sınıf · ${hafta}. Hafta IG Ders Kartları`, kartlar, 0);
-          } else if (window.dkIgKartAc) {
-            window.dkIgKartAc(sinif, ana[0].ders, `${sinif}. Sınıf · ${hafta}. Hafta`, [hafta]);
-          }
-        },
-      }, simge('instagram'), `${sinif}. Sınıf ${hafta}. Hafta Ders Kartları (${ana.length} Ders)`) : null;
       const waHaftaDugme = el('button', {
         type: 'button',
         sinif: 'dugme dk-ig-paylas-btn',
         onclick: (ev) => window.dkSayfaPaylas && window.dkSayfaPaylas(
           ev.currentTarget,
-          `${sinif}. Sınıf ${hafta}. Hafta Ders Konu Özetleri, Etkinlikler ve Çalışma Kâğıtları — @derskutusuinfo Instagram sayfasını takip ederek hemen çalış:`
+          `${sinif}. Sınıf ${hafta}. Hafta Ders Konu Özetleri, Etkinlikler ve Çalışma Kâğıtları — Ders Kutusu:`
         ),
       }, simge('paylas'), 'Bu Haftayı Paylaş');
       liste.replaceChildren(
         ana.length ? el('div', { sinif: 'bh-kartlar' }, ana.map((i) => kart(i, sinif))) : null,
         secmeli.length ? el('h3', { sinif: 'bh-alt-baslik' }, 'Seçmeli dersler') : null,
         secmeli.length ? el('div', { sinif: 'bh-kartlar kucuk' }, secmeli.map((i) => kart(i, sinif))) : null,
-        el('div', { sinif: 'bh-alt' }, igHaftaDugme, waHaftaDugme, tumu));
+        el('div', { sinif: 'bh-alt' }, waHaftaDugme, tumu));
     };
 
     const sinifSec = async (n, kaydet) => {

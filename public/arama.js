@@ -183,7 +183,7 @@ const Arama = (() => {
     ekle({ tip: 'sayfa', alt: 'sinav', baslik: 'Sınavlar: LGS ve YKS', aciklama: 'LGS ve YKS oturumları, testler, soru sayıları ve süreler; çıkmış sorular ve kılavuzlar.', adres: '/sinav.html', ek: 'lgs yks tyt ayt ydt sinav' });
     ekle({ tip: 'sayfa', baslik: 'Akıllı tahta', aciklama: 'Kalem, fosforlu kalem, silgi; kareli, çizgili zemin. Sayfaların ve PDF’lerin üzerine de yazılabilir.', adres: '/tahta.html', ek: 'tahta kalem cizim yazi beyaz tahta akilli tahta' });
     ekle({ tip: 'sayfa', baslik: 'Katkıda bulun', aciklama: 'Hata bildirin, içerik önerin, paylaşın, materyal gönderin.', adres: '/katki.html', ek: 'katki destek yardim hata oneri materyal gonder' });
-    ekle({ tip: 'sayfa', baslik: 'Sosyal medya', aciklama: 'YouTube, Instagram ve Facebook hesaplarımız.', adres: '/#sosyal', ek: 'youtube instagram facebook takip' });
+    ekle({ tip: 'sayfa', baslik: 'Sosyal medya', aciklama: 'YouTube ve Facebook hesaplarımız.', adres: '/#sosyal', ek: 'youtube facebook takip' });
     for (const n of Object.keys(siniflar)) {
       const no = Number(n);
       ekle({ tip: 'sayfa', alt: 'sinif', baslik: `${no}. sınıf`, aciklama: `${no <= 8 ? 'Ortaokul' : 'Lise'} ${no}. sınıfın bütün dersleri.`, adres: `/sinif.html?no=${no}`, sinif: no });

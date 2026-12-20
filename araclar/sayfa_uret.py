@@ -590,7 +590,6 @@ GOVDE = {
       <button class="dugme" type="button" id="t-sonraki" title="Sonraki ya da yeni sayfa" aria-label="Sonraki ya da yeni sayfa">›</button>
       <button class="dugme" type="button" id="t-cogalt" title="Bu sayfayı çoğalt">Çoğalt</button>
       <button class="dugme" type="button" id="t-sil" title="Bu sayfayı sil">Sayfayı sil</button>
-      <button class="dugme" type="button" id="t-ig-kart" title="Haftalık Instagram konu kartı aç ya da tahtaya ekle">📸 IG Kartı</button>
       <button class="dugme" type="button" id="t-video" title="Ekran, tahta ve ses kaydı al">● Ders Kaydı</button>
       <button class="dugme" type="button" id="t-paylas" title="Tahtayı WhatsApp veya bağlantıyla paylaş">🟢 Paylaş</button>
       <button class="dugme" type="button" id="t-kaydet"><svg><use href="#s-indir"/></svg>PNG</button>
@@ -622,7 +621,7 @@ GOVDE = {
         <p>Siteyi zümrenizle, öğrencilerinizle ve velilerle paylaşın. Ne kadar çok kişi kullanırsa o kadar çok içerik hazırlayabiliriz.</p>
         <div class="katki-sosyal">
           <button class="dugme ana" type="button" id="katki-paylas">Bağlantıyı paylaş</button>
-          <a class="dugme" href="https://api.whatsapp.com/send?text=Ders%20Kutusu%20%E2%80%94%201%E2%80%9312.%20s%C4%B1n%C4%B1f%20g%C3%BCnl%C3%BCk%20ve%20y%C4%B1ll%C4%B1k%20planlar%2C%20konu%20%C3%B6zetleri%2C%20ortak%20yaz%C4%B1l%C4%B1lar%20ve%20ASDS%20denemeleri%20(%40derskutusuinfo)%3A%20https%3A%2F%2Fderskutusu.com%2F" target="_blank" rel="noopener">🟢 WhatsApp’ta Paylaş</a>
+          <a class="dugme" href="https://api.whatsapp.com/send?text=Ders%20Kutusu%20%E2%80%94%201%E2%80%9312.%20s%C4%B1n%C4%B1f%20g%C3%BCnl%C3%BCk%20ve%20y%C4%B1ll%C4%B1k%20planlar%2C%20konu%20%C3%B6zetleri%2C%20ortak%20yaz%C4%B1l%C4%B1lar%20ve%20ASDS%20denemeleri%3A%20https%3A%2F%2Fderskutusu.com%2F" target="_blank" rel="noopener">🟢 WhatsApp’ta Paylaş</a>
         </div>
         <p class="katki-not" id="katki-durum" aria-live="polite"></p>
       </article>
