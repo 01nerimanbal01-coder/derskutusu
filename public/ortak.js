@@ -948,7 +948,6 @@ window.dkTamamlanan = dkTamamlanan;
         el('div', { sinif: 'nh-oneri-dugmeler' },
           el('a', { sinif: 'dugme ana', href: `/ogrenci.html?sinif=${yapi.sinif}&ders=${encodeURIComponent(enCokKayip.kod)}` }, `${enCokKayip.ad} Üniteleri →`),
           el('a', { sinif: 'dugme', href: `/icerikler.html?sinif=${yapi.sinif}&ders=${encodeURIComponent(enCokKayip.kod)}&tur=${encodeURIComponent('Çalışma kâğıdı')}` }, 'Çalışma Kâğıtları'),
-          }, `📸 ${enCokKayip.ad} IG Kartları`),
           el('button', {
             type: 'button',
             sinif: 'dugme dk-ig-paylas-btn',
@@ -956,7 +955,12 @@ window.dkTamamlanan = dkTamamlanan;
               ev.currentTarget,
               `🎯 ${yapi.ad} Deneme Sonucum: ${bicimNet(topNet)} / ${topSoru} Net (~${puan.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} Puan, %${basari} Başarı) — Sen de netini hesapla — Ders Kutusu:`
             ),
-          }, '🟢 Net Sonucumu Paylaş');
+          }, '🟢 Net Sonucumu Paylaş'))) : null);
+  };
+
+  const tabloCiz = () => {
+    const yapi = YAPILAR[durum.tur];
+    const girilen = durum.degerler[durum.tur] || (durum.degerler[durum.tur] = {});
     sekmeler.forEach((b) => b.setAttribute('aria-selected', String(b.dataset.nhTur === durum.tur)));
 
     const satirlar = yapi.testler.map((t) => {
