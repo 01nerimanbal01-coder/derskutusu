@@ -1038,12 +1038,14 @@ window.dkTamamlanan = dkTamamlanan;
     const baslik = document.title || 'Ders Kutusu';
     const metin = ekMetin || `📚 ${baslik} — Ders Kutusu:`;
     const url = location.href;
+    const metinUrlVar = /https?:\/\//.test(metin);   // çağıran bağlantıyı metne koyduysa ikinci kez eklenmez
+    const tamMetin = metinUrlVar ? metin : `${metin} ${url}`;
     if (navigator.share) {
-      try { await navigator.share({ title: baslik, text: metin, url }); return; } catch {}
+      try { await navigator.share(metinUrlVar ? { title: baslik, text: metin } : { title: baslik, text: metin, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }
-    window.open(`https://wa.me/?text=${encodeURIComponent(metin + ' ' + url)}`, '_blank', 'noopener');
+    window.open(`https://wa.me/?text=${encodeURIComponent(tamMetin)}`, '_blank', 'noopener');
     try {
-      await navigator.clipboard.writeText(`${metin} ${url}`);
+      await navigator.clipboard.writeText(tamMetin);
       if (btn) {
         const eski = btn.textContent;
         btn.textContent = '✓ Kopyalandı';

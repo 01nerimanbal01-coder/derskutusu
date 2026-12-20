@@ -1770,8 +1770,10 @@ const Tahta = (() => {
         // Kayıt bittiğinde ekranda hiçbir kayıt programı penceresi açılmaz; doğrudan seçilen uzantıyla (.mp4 / .webm) indirilir
         kayitKutuyuYokEt();
         if (typeof cubuk !== 'undefined' && cubuk) cubuk.classList.remove('kayitta-gizli');
-        const etkinTur = kaydedici?.mimeType || kayitParcalar[0]?.type || 'video/mp4';
-        kayitUzanti = kayitBicim === 'webm' ? 'webm' : 'mp4';
+        const gercekTur = kaydedici?.mimeType || kayitParcalar[0]?.type || '';
+        const etkinTur = gercekTur || 'video/mp4';
+        // Uzantı tarayıcının gerçekte yazdığı kapsayıcıdan alınır (MP4 yazamayan tarayıcıda WebM içerik .mp4 adıyla inmez)
+        kayitUzanti = gercekTur ? (gercekTur.includes('mp4') ? 'mp4' : 'webm') : (kayitBicim === 'webm' ? 'webm' : 'mp4');
         const ciktiMime = kayitUzanti === 'mp4' ? (etkinTur.includes('mp4') ? etkinTur : 'video/mp4') : 'video/webm';
         const blob = new Blob(kayitParcalar, { type: ciktiMime });
         if (kayitBlobUrl) { try { URL.revokeObjectURL(kayitBlobUrl); } catch { /* */ } }
