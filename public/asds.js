@@ -161,13 +161,7 @@
                     sinif: 'asds-kapsam-bag',
                     href: `/ozet/${s.sinif}-${dersKod}-hafta-${hNo}.html`,
                     title: `${s.sinif}. Sınıf ${dAd} ${hNo}. Hafta konu özetini aç`,
-                  }, '📖 Konu Özeti'),
-                  el('button', {
-                    type: 'button',
-                    sinif: 'asds-kapsam-bag asds-kapsam-ig',
-                    title: `${s.sinif}. Sınıf ${dAd} ${hNo}. Hafta Instagram bilgi kartını aç`,
-                    onclick: () => window.dkIgKartAc && window.dkIgKartAc(s.sinif, dersKod, `${s.sinif}. Sınıf ${dAd}`, [hNo]),
-                  }, '📸 IG Kartı')) : null);
+                  }, '📖 Konu Özeti')) : null);
             })),
           anahtarDizi.length ? el('div', { sinif: 'asds-hizli-anahtar' },
             el('p', { sinif: 'asds-ha-baslik' }, 'A Kitapçığı Hızlı Cevap Dizisi (B kitapçığı anahtarı PDF içindedir):'),
@@ -178,37 +172,10 @@
       el('div', { sinif: 'asds-ig-paylas-satir' },
         el('button', {
           type: 'button',
-          sinif: 'dk-ig-paylas-btn asds-ig-kart-btn',
-          onclick: () => {
-            const kartlar = [
-              { gorsel: `/sosyal/asds-kare-${s.sinif}-sinif-1080x1080.png`, etiket: `${s.sinif}. Sınıf · ${s.hafta_adi} ASDS Deneme Sınavı (@derskutusuinfo)` },
-              ...(s.kapsam || []).map(([dAd, dKonu]) => {
-                const [, sosyalKod] = KAPSAM_DERS_KOD(s.sinif, dAd);
-                return sosyalKod ? {
-                  gorsel: `/sosyal/bilgi-${s.sinif}-${sosyalKod}-${hNo}.png`,
-                  etiket: `${s.sinif}. Sınıf ${dAd} · ${hNo}. Hafta: ${dKonu} (@derskutusuinfo)`,
-                } : null;
-              }).filter(Boolean),
-            ];
-            if (window.dkIgHikayeAc) {
-              window.dkIgHikayeAc(`${s.sinif}. Sınıf · Deneme ${s.deneme_no} (${s.hafta_adi})`, kartlar, 0);
-            } else if (window.dkIgKartAc) {
-              window.dkIgKartAc(s.sinif, 'matematik', `${s.sinif}. Sınıf · Deneme ${s.deneme_no}`, [hNo]);
-            }
-          },
-        }, `📸 Bu Denemenin IG Konu Kartları (${(s.kapsam || []).length} Ders)`),
-        el('a', {
-          sinif: 'asds-ig-bag',
-          href: 'https://www.instagram.com/derskutusuinfo/',
-          target: '_blank',
-          rel: 'noopener',
-        }, simge('instagram'), el('span', {}, '@derskutusuinfo Soru Çözümleri & Yeni Deneme Duyuruları →')),
-        el('button', {
-          type: 'button',
           sinif: 'dk-ig-paylas-btn asds-wa-btn',
           onclick: (e) => {
             if (window.dkSayfaPaylas) {
-              window.dkSayfaPaylas(e.currentTarget, `🎯 ${s.sinif}. Sınıf ${s.hafta_adi} ASDS Deneme Sınavı (A/B Cevapsız & Cevaplı PDF) — @derskutusuinfo Instagram sayfasını takip ederek hemen indir:`);
+              window.dkSayfaPaylas(e.currentTarget, `🎯 ${s.sinif}. Sınıf ${s.hafta_adi} ASDS Deneme Sınavı (A/B Cevapsız & Cevaplı PDF) — Ders Kutusu'ndan hemen indir:`);
             }
           },
         }, '🟢 Sınavı WhatsApp / Sınıf Grubunda Paylaş')));
