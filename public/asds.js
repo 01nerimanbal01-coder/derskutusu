@@ -86,10 +86,10 @@
 
     const KAPSAM_DERS_KOD = (sinif, ad) => {
       const a = normal(ad);
-      if (a.includes('turkce')) return ['turkce', 'turkce'];
+      if (a.includes('türkçe') || a.includes('turkce')) return ['turkce', 'turkce'];
       if (a.includes('matematik')) return ['matematik', 'matematik'];
       if (a.includes('fen')) return ['fen-bilimleri', 'fen-bilimleri'];
-      if (a.includes('inkilap')) return ['tc-inkilap-tarihi-ve-ataturkculuk', 'inkilap-tarihi'];
+      if (a.includes('inkılap') || a.includes('inkilap')) return ['tc-inkilap-tarihi-ve-ataturkculuk', 'inkilap-tarihi'];
       if (a.includes('sosyal')) return ['sosyal-bilgiler', 'sosyal-bilgiler'];
       if (a.includes('din')) return ['din-kulturu-ve-ahlak-bilgisi', 'din-kulturu'];
       if (a.includes('ingilizce')) return ['ingilizce', 'ingilizce'];
